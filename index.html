@@ -158,6 +158,10 @@ details[open] summary{margin-bottom:12px}
 .x{background:none;border:0;color:var(--soft);padding:0 2px}
 .cm div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:6px}
 .cm small{color:var(--soft);display:block;font-size:11px}
+.cm .ctp{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin-left:4px}
+.anx{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.anx .ax{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:4px 10px;font-size:12.5px;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}.anx .ax small{display:inline;color:var(--soft);font-size:11px}.anx .ax span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}.anx .ax.up{opacity:.6;cursor:default}.anx .ax .x{border:0;background:none;color:var(--soft);cursor:pointer;padding:0 0 0 2px;font-size:12px}
+.cmc{display:flex;flex-direction:column;gap:6px}.cm .anx,.cm .cmr,.cm .cmc{background:none!important;border:0!important;padding:0!important;margin-bottom:0!important;border-radius:0!important}.cmr{display:flex;gap:6px;align-items:center}.cmr .ib{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center;font-size:16px}.cmh{font-size:11.5px;color:var(--soft);margin:0}
+.sem{font-size:13px;color:var(--gold);font-weight:600;margin:2px 0 4px}
 .foot{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
 /* quem és */
 .pick{position:fixed;inset:0;background:var(--paper);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px max(16px,env(safe-area-inset-left,0px))}
@@ -604,6 +608,31 @@ let T=[];
 const FRASES=["Hoje é um ótimo dia para fazer alguém sorrir. Começa por ti 🌿","Pequenos passos todos os dias fazem coisas enormes.","O café ajuda, mas quem faz a magia és tu ☕✨","Respira fundo. Uma tarefa de cada vez e o dia fica leve.","Sabes qual é o melhor tratamento anti-idade? Rir. E esse é grátis 😄","Tu és a razão pela qual as pacientes saem daqui a sorrir.","A tua energia é contagiante. Espalha-a por aí 💛","Feito é melhor do que perfeito. E perfeito também fica bem 😉","Hoje vais arrasar. O círculo das tarefas já está com medo de ti ⭕","Sê a pessoa que tu gostavas de encontrar na receção.","O sucesso é a soma de pequenos esforços repetidos dia após dia.","Lembrete amigo: bebe água. As plantas e as pessoas agradecem 💧","Quem trabalha com amor nunca trabalha sozinho.","Uma equipa unida faz o impossível parecer fácil.","Se hoje correr mal, amanhã há café outra vez ☕","Acredita: tu és mais capaz do que pensas.","Gentileza é o nosso melhor protocolo regenerativo 🌸","Hoje é dia de riscar tarefas e de receber elogios.","O teu sorriso também é um tratamento. Aplica sem moderação 😊","Devagar se vai longe. Mas com organização chega-se mais depressa 😉","Cada paciente bem recebida é uma vitória da equipa.","A felicidade também se treina. Hoje é dia de treino 💪","Piadinha do dia: o botox foi a uma festa e ninguém o viu franzir a testa 😄","Tudo o que fazes com cuidado volta para ti multiplicado.","Não contes os dias. Faz com que os dias contem.","Tu fazes parte de algo bonito. Obrigada por estares aqui 💛","Uma boa receção é como um bom abraço: faz toda a diferença 🤗","Hoje o teu único concorrente és tu de ontem.","Piadinha do dia: porque é que o ácido hialurónico é tão popular? Porque preenche todas as vagas 😄","Faz hoje aquilo que o teu eu de amanhã vai agradecer.","O impossível só demora um bocadinho mais.","A atitude é uma coisa pequena que faz uma grande diferença.","Hoje é um bom dia para ter um bom dia ☀️","Quem planta cuidado colhe confiança.","Sê luz, mesmo nos dias nublados do Porto 🌦️","O teu trabalho importa. Mesmo quando ninguém está a ver.","Piadinha do dia: a agenda disse ao telefone «tu completas-me» 📞💛","Celebra as pequenas vitórias. Elas são as maiores.","Uma mente calma resolve tudo mais depressa. Respira 🌿","A excelência não é um ato, é um hábito.","Quando a equipa brilha, a clínica brilha ✨","Hoje vais fazer a diferença na vida de alguém.","Piadinha do dia: sabes o que o post-it disse à tarefa? «Não me largues» 🗒️","Coragem: o primeiro passo é sempre o mais difícil, e tu já o deste.","Organização é carinho com o futuro.","O melhor ainda está para vir. E vem já a seguir ao café ☕","Onde há vontade, há caminho.","Somos o que fazemos todos os dias. Hoje faz algo bonito.","Agradece, sorri e avança. Funciona sempre 🙏","Piadinha do dia: o laser estava tão bem disposto que até brilhava 😄","Tens tudo o que precisas para hoje correr bem.","O segredo da juventude? Rir muito e beber água. Já sabes 😉","Quem dá o seu melhor nunca perde.","Cada «obrigada» que dizes hoje volta em dobro.","A tua calma é um presente para quem está à tua volta.","Grandes equipas não nascem feitas. Constroem-se todos os dias.","Hoje é dia de pôr o coração em tudo o que fazes 💛","Piadinha do dia: a seringa e a agulha casaram. Foi amor à primeira picada 💉😄","Faz com amor ou não faças. Mas faz 😉","O dia de hoje nunca mais se repete. Aproveita-o bem.","Tu inspiras mais pessoas do que imaginas.","Mente positiva, dia produtivo ✨"];
 const fraseDoDia=()=>{const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);let h=0;for(const c of String(me||''))h=(h*31+c.charCodeAt(0))%997;return FRASES[(d+h)%FRASES.length]};
 let COM=[],CL={},comOpen=false,EMC=null;
+/* anexos nas tarefas (prints, fotos, ficheiros e links) */
+const ANX_ACC='image/*,application/pdf,.doc,.docx,.xls,.xlsx,.pptx,.txt,.csv',ANXU={};
+const fmtTam=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB';
+const isImg=a=>/^image\//.test(a.mime||'');
+const anxOf=t=>(t.comentarios||[]).flatMap(c=>c.anexos||[]);
+function anxHtml(list,rm){if(!list||!list.length)return '';return `<div class="anx">${list.map((a,i)=>a.link?`<a class="ax" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">🔗 <span>${esc(a.nome||a.link)}</span>${rm?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</a>`:`<${a.up||rm?'span':'button type="button"'} class="ax${a.up?' up':''}"${a.path&&!rm?` data-anx="${esc(a.path)}"`:''}>${a.up?'⏳':isImg(a)?'🖼':'📄'} <span>${esc(a.nome||'ficheiro')}</span>${a.tam?`<small>${fmtTam(a.tam)}</small>`:''}${rm&&!a.up?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</${a.up||rm?'span':'button'}>`).join('')}</div>`}
+async function anxUrl(path){const c=ANXU[path];if(c&&Date.now()-c.at<50*60e3)return c.u;const u=await AUDIO.verAnexo(path);ANXU[path]={u,at:Date.now()};return u}
+async function abrirAnexo(path){if(!AUDIO||!AUDIO.verAnexo){toast('Atualiza a app para abrir anexos.');return}const w=window.open('','_blank');
+ try{const u=await anxUrl(path);if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();toast(/acesso/.test(e.message)?'Não tens acesso a este anexo.':'Não foi possível abrir o anexo.')}}
+async function encolher(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<700e3)return f;
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b&&b.size<f.size?new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
+const MIMEX={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',gif:'image/gif'};
+async function enviarAnexo(f){if(!AUDIO||!AUDIO.anexo)throw new Error('Atualiza a app para enviar anexos.');
+ let x=f;const ext=(f.name.split('.').pop()||'').toLowerCase();if(!x.type&&MIMEX[ext])x=new File([f],f.name,{type:MIMEX[ext]});
+ if(!Object.values(MIMEX).includes(x.type))throw new Error('Este tipo de ficheiro não é aceite. Usa imagem, PDF, Word, Excel ou texto.');
+ x=await encolher(x);if(x.size>10e6)throw new Error(`«${f.name}» tem mais de 10 MB. Para vídeos ou ficheiros grandes, junta o link da Drive.`);
+ const path=await AUDIO.anexo(x);return {path,nome:f.name.slice(0,120),mime:x.type,tam:x.size}}
+const normLink=v=>{v=String(v||'').trim();if(!v)return null;if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:null}catch(e){return null}};
+/* elogios: só para a própria pessoa */
+const inicioSemana=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+function semana(p){const s0=inicioSemana(),L=T.filter(t=>t.estado==='feito'&&(t.feito_por||t.quem)===p&&(t.feito_em||0)>=s0);return {n:L.length,ok:L.filter(t=>!t.prazo||iso(new Date(t.feito_em))<=t.prazo).length}}
+function elogio(t){let m='Feito ✓';if(t.prazo){const dd=Math.round((new Date(t.prazo+'T12:00')-new Date(TODAY()+'T12:00'))/864e5);
+  if(dd>=2)m=`Feito ${dd} dias antes do prazo 👏`;else if(dd===1)m='Feito um dia antes do prazo 👏';else if(dd===0)m='Feito dentro do prazo ✓'}
+ const s=semana(me);if(s.n>=5&&s.n%5===0)m+=` · já são ${s.n} esta semana 🌟`;return m}
 
 function build(){
  const out=[];
@@ -672,7 +701,7 @@ async function toggleDone(t){
  const prev={...t};if(!await save({...t,estado:'feito',feito_em:Date.now(),feito_por:me,sugestao:false},prev))return;
  if(has(t,me)&&!T.some(x=>has(x,me)&&forToday(x)&&x.estado!=='feito'))setTimeout(()=>{celebrar()},350);
  let nx=null;if(t.recorrencia){nx=nextOf(t);await save(nx,null)}
- toast('Feito ✓'+(nx?` · volta ${fmtD(nx.prazo).toLowerCase()}`:''),async()=>{if(nx)await remove(nx);await save(prev,{...prev,estado:'feito'})})}
+ toast(elogio({...t,estado:'feito'})+(nx?` · volta ${fmtD(nx.prazo).toLowerCase()}`:''),async()=>{if(nx)await remove(nx);await save(prev,{...prev,estado:'feito'})})}
 const WD=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
 function parseQ(raw){let t=' '+raw.trim()+' ',prazo=when==='tudo'?null:TODAY(),pr='normal',hit=false;
  if(/\s!+\s/.test(t)){pr='alta';t=t.replace(/\s!+\s/,' ')}
@@ -699,11 +728,11 @@ function msgsMine(){
   if(has(t,me)&&open(t)){
    if(t.pedido_por&&t.pedido_por!==me&&(t.criado||0)>now-7*DAY)L.push({k:`new:${t.id}`,p:3,kd:'Nova',who:t.pedido_por,at:t.criado,id:t.id,txt:`<b>${esc(per(t.pedido_por).n)}</b> passou-te uma tarefa: <b>${esc(t.titulo)}</b>${t.prazo?` · para ${fmtD(t.prazo).toLowerCase()}`:''}.`})}
   if(has(t,me)||t.pedido_por===me)for(const c of t.comentarios||[])if(c.p!==me&&c.at>now-7*DAY)
-   L.push({k:`cm:${t.id}:${c.at}`,p:2,kd:'Mensagem',who:c.p,at:c.at,id:t.id,txt:`<b>${esc(per(c.p).n)}</b> escreveu em <b>${esc(t.titulo)}</b>`,q:c.t});
+   L.push({k:`cm:${t.id}:${c.at}`,p:2,kd:c.tipo==='obrigado'?'Elogio':c.tipo==='entrega'?'Entrega':(c.anexos||[]).length?'Anexo':'Mensagem',who:c.p,at:c.at,id:t.id,txt:c.tipo==='obrigado'?`<b>${esc(per(c.p).n)}</b> agradeceu-te: <b>${esc(t.titulo)}</b> ❤️`:c.tipo==='entrega'?`<b>${esc(per(c.p).n)}</b> entregou <b>${esc(t.titulo)}</b>${(c.anexos||[]).length?` · 📎 ${c.anexos.length}`:''}`:`<b>${esc(per(c.p).n)}</b> escreveu em <b>${esc(t.titulo)}</b>${(c.anexos||[]).length?` · 📎 ${c.anexos.length}`:''}`,q:c.t||(c.anexos||[]).map(a=>a.nome).join(', ')});
   if(!has(t,me)&&open(t)&&t.estado==='espera'&&t.espera_por&&fname&&norm(t.espera_por).includes(fname))
    L.push({k:`wait:${t.id}`,p:2,kd:'À espera de ti',who:t.quem,at:t.atualizado||now,id:t.id,txt:`<b>${esc(per(t.quem).n)}</b> está à espera de ti em <b>${esc(t.titulo)}</b>.`});
   if((t.pedido_por===me||me===JH)&&!has(t,me)&&t.estado==='feito'&&t.feito_em>now-3*DAY&&(t.feito_por||t.quem)!==me)
-   L.push({k:`ok:${t.id}`,p:5,kd:'Feita',who:t.feito_por||t.quem,at:t.feito_em,id:t.id,txt:t.pedido_por===me?`<b>${esc(per(t.feito_por||t.quem).n)}</b> terminou o que lhe pediste: <b>${esc(t.titulo)}</b>.`:`<b>${esc(per(t.feito_por||t.quem).n)}</b> concluiu: <b>${esc(t.titulo)}</b>.`})}
+   L.push({k:`ok:${t.id}`,p:5,kd:'Feita',who:t.feito_por||t.quem,at:t.feito_em,id:t.id,thx:t.pedido_por===me&&canEditT(t)&&!(t.comentarios||[]).some(c=>c.p===me&&c.tipo==='obrigado')?t.id:null,txt:t.pedido_por===me?`<b>${esc(per(t.feito_por||t.quem).n)}</b> terminou o que lhe pediste: <b>${esc(t.titulo)}</b>.${anxOf(t).length?` 📎 ${anxOf(t).length}`:''}`:`<b>${esc(per(t.feito_por||t.quem).n)}</b> concluiu: <b>${esc(t.titulo)}</b>.`})}
  return L.concat(msgsExtra())}
 function msgsTeam(){
  const L=[],now=Date.now(),t0=TODAY();
@@ -729,7 +758,7 @@ function msgHtml(m){
  const t=m.id&&T.find(x=>x.id===m.id),un=!seen(m.k);
  const acts=[];
  if(m.ped){acts.push(`<button class="pri" data-ok="${m.ped}">Confirmar</button>`,`<button data-no="${m.ped}">Não é</button>`)}
- else{if(m.id)acts.push(`<button data-open="${m.id}">Abrir</button>`);if(m.ide)acts.push(`<button data-ide="${m.ide}">Abrir</button>`);if(m.chat)acts.push(`<button class="pri" data-chat="${m.chat}">Responder</button>`);if(m.person)acts.push(`<button data-see="${m.person}">Ver tarefas</button>`);
+ else{if(m.id)acts.push(`<button data-open="${m.id}">Abrir</button>`);if(m.ide)acts.push(`<button data-ide="${m.ide}">Abrir</button>`);if(m.chat)acts.push(`<button class="pri" data-chat="${m.chat}">Responder</button>`);if(m.person)acts.push(`<button data-see="${m.person}">Ver tarefas</button>`);if(m.thx)acts.push(`<button data-thx="${m.thx}" data-k="${esc(m.k)}">Agradecer ❤️</button>`);
   if(m.done&&t&&canEditT(t)&&open(t))acts.push(`<button data-mdone="${m.id}" data-k="${esc(m.k)}">Feito</button>`)}
  if(un&&!m.ped)acts.push(`<button data-seen="${esc(m.k)}">Visto</button>`);
  return `<div class="msg p${m.p}${un?' un':''}">${av(m.who,'')}<div style="min-width:0"><div class="mt">${m.txt}${m.q?`<span class="mq">${esc(m.q.length>180?m.q.slice(0,180)+'…':m.q)}</span>`:''}</div>
@@ -756,6 +785,7 @@ function card(t,showWho,row){const cl=t.checklist||[],cd=cl.filter(c=>c.f).lengt
  if(t.estado==='curso')bits.push('<span class="tag go">A fazer agora</span>');
  if(!showWho||view!=='areas')bits.push(`<span><i class="dot" style="background:${a.c}"></i>${a.n}</span>`);
  if(cl.length)bits.push(`<span>${cd}/${cl.length} passos</span>`);
+ const na=anxOf(t).length;if(na)bits.push(`<span title="Anexos">📎 ${na}</span>`);
  if(t.recorrencia)bits.push('<span title="Repete">↻</span>');
  if(!ed)bits.push(`<span class="lock" title="Só para ver">${LOCK}</span>`);
  return `<div class="t${row?' row':''}${t.estado==='feito'?' done':''}${t.sugestao?' sug':''}${ed?'':' ro'}" data-id="${t.id}" draggable="${isMgr()}">
@@ -793,7 +823,7 @@ meu(){const p=per(me),h=new Date().getHours(),base=T.filter(t=>has(t,me)),mine=p
  const ttl={hoje:'Hoje',semana:'Esta semana',tudo:'Tudo por fazer',atrasadas:'Atrasadas',espera:'À espera',feitas:'Feitas'}[when];
  return `<div class="day">${banner()}
  <header class="dh"><div><p class="dd">${new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'})}</p><h1>${h<13?'Bom dia':h<20?'Boa tarde':'Boa noite'}, ${esc(p.n.replace('Dra. ',''))}</h1>
- ${when==='hoje'?`<p class="frase">${esc(fraseDoDia())}</p>`:''}
+ ${when==='hoje'?`<p class="frase">${esc(fraseDoDia())}</p>${(()=>{const s=semana(me);return s.n?`<p class="sem">Esta semana: ${s.n} concluída${s.n>1?'s':''}, ${s.ok} dentro do prazo 🌟</p>`:''})()}`:''}
  <p class="sub">${when==='hoje'?(lt.length+rest.length?`${lt.length+rest.length} por fazer${lt.length?`, <b class="rd">${lt.length} atrasada${lt.length>1?'s':''}</b>`:''}.`:'Nada pendente para hoje.'):ttl}</p></div>
  ${when==='hoje'&&tot?`<div class="ring" title="${dn.length} de ${tot} feitas hoje"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" class="rb"/><circle cx="28" cy="28" r="${R}" class="rf" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pc/100)}"/></svg><span><b>${dn.length}/${tot}</b><small>feitas</small></span></div>`:''}</header>
  ${comBlock()}${emailBanner()}${canInstall()&&!instHide()?`<div class="instb"><span class="instic" aria-hidden="true"><img src="icon-192.png" alt=""></span><div><b>Instala a app das Tarefas</b><small>Fica com o ícone no ${isIOS?'iPhone':'ecrã'} e abre como uma app.</small></div><button class="btn pri" data-install>Instalar</button><button class="x" data-insthide aria-label="Agora não">✕</button></div>`:''}${un?`<button class="nudge" data-bell><span class="nd">${un}</span>${un>1?'novidades precisam':'novidade precisa'} de ti<span class="ar">Ver →</span></button>`:''}
@@ -864,7 +894,7 @@ function side(){const base=view==='meu'?T.filter(t=>has(t,me)):T,f=x=>x.filter(t
 /* ---------- gaveta ---------- */
 function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?null:{...t,checklist:JSON.parse(JSON.stringify(t.checklist||[]))};
  const ed=isNew||canEditT(t),full=isMgr()||(isNew)||(t._src==='nv'&&t.quem===me); // full = muda título, prazo, pessoa
- const st={quem:isMgr()?(d.quem||me):(isNew?me:d.quem),com:[...(d.com||[])].filter(x=>x!==d.quem),cada:false,toIde:false,share:[],estado:d.estado||'afazer',prazo:d.prazo||null,checklist:JSON.parse(JSON.stringify(d.checklist||[]))};
+ const st={quem:isMgr()?(d.quem||me):(isNew?me:d.quem),com:[...(d.com||[])].filter(x=>x!==d.quem),cada:false,toIde:false,share:[],anx:[],cmTxt:'',lnk:false,estado:d.estado||'afazer',prazo:d.prazo||null,checklist:JSON.parse(JSON.stringify(d.checklist||[]))};
  const qd=[['hoje','Hoje',TODAY()],['amanha','Amanhã',addD(TODAY(),1)],['semana','Até sábado',endWeek()],['sem','Sem data',null]];
  const dis=c=>c?'':' disabled',canIde=!isNew&&(isMgr()||(d._src==='nv'&&d.quem===me));
  const draw=()=>{
@@ -884,7 +914,7 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
   <div class="fld"><label for="dN">Notas</label><textarea id="dN" placeholder="Pacientes só com nº de ficha e iniciais"${dis(full)}>${esc(d.notas||'')}</textarea></div>
   <div class="fld"><label for="dPc">Processo ligado</label><select id="dPc"${dis(full)}><option value="">Nenhum</option>${PROC.map(p=>`<option${d.processo===p?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
  </div></details>
- ${isNew?'':`<div class="fld cm"><span class="lab">Conversa</span>${(d.comentarios||[]).map(c=>`<div><small>${esc(per(c.p).n)} · ${new Date(c.at).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${c.voz?' · 🎙':''}</small>${esc(c.t)}</div>`).join('')||'<p class="note" style="margin:0">Ainda sem mensagens.</p>'}${ed?`<div style="display:flex;gap:6px">${micBtn('dC')}<input id="dC" placeholder="Escrever ou falar…" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)"><button class="btn" id="dCs" type="button">Enviar</button></div>`:''}</div>`}
+ ${isNew?'':`<div class="fld cm"><span class="lab">Progresso e entrega</span>${(d.comentarios||[]).map(c=>`<div><small>${esc(per(c.p).n)} · ${new Date(c.at).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${c.voz?' · 🎙':''}${c.tipo==='entrega'?'<span class="ctp">Entrega</span>':c.tipo==='obrigado'?'<span class="ctp">Elogio</span>':''}</small>${esc(c.t||'')}${anxHtml(c.anexos)}</div>`).join('')||'<p class="note" style="margin:0">Ainda sem atualizações.</p>'}${ed?`<div class="cmc">${anxHtml(st.anx,true)}${st.lnk?`<div class="cmr"><input id="dLk" placeholder="Cola aqui o link (Drive, site…)" style="flex:1;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)" inputmode="url"><button class="btn" id="dLkOk" type="button">Juntar</button></div>`:''}<div class="cmr">${micBtn('dC')}<label class="ib" title="Juntar ficheiro, foto ou print" aria-label="Juntar ficheiro">📎<input type="file" id="dF" multiple accept="${ANX_ACC}" hidden></label><button type="button" class="ib" id="dLkB" title="Juntar link" aria-label="Juntar link">🔗</button><input id="dC" value="${esc(st.cmTxt)}" placeholder="Atualização, nota ou entrega…" style="flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)"><button class="btn" id="dCs" type="button">Enviar</button></div><p class="cmh">Prints, fotos, PDFs, documentos ou links. Quem pediu recebe um aviso. Fotos de pacientes ficam na Drive: aqui só o link.</p>${open(d)&&T.some(x=>x.id===d.id)?'<button class="btn pri" id="dEnt" type="button" style="align-self:flex-start">✓ Concluir e entregar</button>':''}</div>`:''}</div>`}
  ${!isNew&&(d.pedido_por||d.sugestao)?`<p class="sub" style="font-size:12px;margin:0">${d.sugestao?'Sugestão criada a partir do dashboard. Confirma ou apaga. ':''}${d.pedido_por?'Pedida por '+esc(per(d.pedido_por).n)+'.':''}</p>`:''}
  ${ed&&st.toIde?`<div class="tide"><b>💡 Tornar esta tarefa numa ideia</b><small>Sai das tarefas e vai para a Caixa de ideias${me===JH?'':' da Jhennyfer'}.</small><span class="lab" style="margin-top:6px">Partilhar com <small class="labh">opcional, podes escolher várias</small></span><div class="people" id="dSh">${convs().map(c=>{const on=st.share.includes(c.k);return `<button type="button" class="pp${on?' on':''}" data-sh="${esc(c.k)}" aria-pressed="${on}">${c.p?av(c.p,'s'):`<span class="gav">${c.g===1?'👥':'💬'}</span>`}${esc(c.n)}</button>`}).join('')}</div><div class="foot"><button class="btn" id="dIdeX" type="button">Cancelar</button><button class="btn pri" id="dIdeOk" type="button">${st.share.length?'Tornar ideia e partilhar':'Tornar ideia'}</button></div></div>`:ed?`<div class="foot"><div style="display:flex;gap:6px;flex-wrap:wrap">${!isNew&&(isMgr()||(d._src==='nv'&&d.quem===me))?'<button class="btn" id="dDel" type="button" style="color:var(--red)">Apagar</button>':''}${canIde?'<button class="btn" id="dIde" type="button">💡 Tornar ideia</button>':''}${!isNew&&isMgr()?'<button class="btn" id="dCom" type="button">📣 Tornar comunicado</button>':''}</div><button class="btn pri" id="dSave" type="button">${isNew?'Criar tarefa':'Guardar'}</button></div>`:''}
  </div></div>`;wire()};
@@ -925,11 +955,29 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
     toast(`Criada uma para cada: ${W.map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', ')}`);if(_as)_as(o);return}
    close();if(!await save(o,prev))return;
    if(o.estado==='feito'&&!wasDone&&o.recorrencia)await save(nextOf(o),null);
-   toast(isNew?`Criada para ${quemNomes(o)}`:'Guardado');if(_as)_as(o)};
+   toast(isNew?`Criada para ${quemNomes(o)}`:o.estado==='feito'&&!wasDone?elogio(o):'Guardado');if(_as)_as(o)};
   if($('#dDel'))$('#dDel').onclick=()=>{const b=$('#dDel');if(b.dataset.sure){const keep=T.find(x=>x.id===d.id);close();remove(d);toast('Tarefa apagada',()=>save({...keep},null))}else{b.dataset.sure=1;b.textContent='Tens a certeza? Carrega outra vez'}};
-  if($('#dC')){const send=async()=>{const v=$('#dC').value.trim();if(!v)return;grab();const base=T.find(x=>x.id===d.id)||d;const voz=vozIds.has('dC');vozIds.delete('dC');stopMic();const c=[...(base.comentarios||[]),{p:me,t:v,at:Date.now(),...(voz?{voz:true}:{})}];d.comentarios=c;
-    if(await save({...base,comentarios:c},base))draw()};
-   $('#dCs').onclick=send;$('#dC').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}}}}
+  if($('#dC')){const pron=()=>st.anx.filter(a=>!a.up).map(a=>a.link?{link:a.link,nome:a.nome}:{path:a.path,nome:a.nome,mime:a.mime,tam:a.tam});
+   const send=async()=>{const v=$('#dC').value.trim(),ax=pron();if(!v&&!ax.length)return;if(st.anx.some(a=>a.up)){toast('Espera que os anexos acabem de enviar.');return}
+    grab();const base=T.find(x=>x.id===d.id)||d;const voz=vozIds.has('dC');vozIds.delete('dC');stopMic();
+    const c=[...(base.comentarios||[]),{p:me,t:v,at:Date.now(),...(voz?{voz:true}:{}),...(ax.length?{anexos:ax}:{})}];d.comentarios=c;
+    if(await save({...base,comentarios:c},base)){st.anx=[];st.cmTxt='';st.lnk=false;draw()}};
+   $('#dCs').onclick=send;$('#dC').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send()}};$('#dC').oninput=e=>{st.cmTxt=e.target.value};
+   $('#dF').onchange=async e=>{const fs=[...e.target.files];e.target.value='';st.cmTxt=$('#dC').value;
+    for(const f of fs){const ph={nome:f.name,up:true};st.anx.push(ph);draw();
+     try{const a=await enviarAnexo(f);Object.assign(ph,a,{up:false})}catch(x){st.anx=st.anx.filter(y=>y!==ph);toast(x.message||'Não foi possível enviar o anexo.')}
+     if(editing===t)draw()}};
+   $('#dLkB').onclick=()=>{st.cmTxt=$('#dC').value;st.lnk=!st.lnk;draw();if(st.lnk)setTimeout(()=>$('#dLk')&&$('#dLk').focus(),0)};
+   if($('#dLk')){const add=()=>{const u=normLink($('#dLk').value);if(!u){toast('Esse link não parece válido.');return}st.cmTxt=$('#dC').value;st.anx.push({link:u,nome:u.replace(/^https?:\/\/(www\.)?/,'').slice(0,60)});st.lnk=false;draw()};
+    $('#dLkOk').onclick=add;$('#dLk').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}}}
+   document.querySelectorAll('[data-anxrm]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();st.cmTxt=$('#dC').value;st.anx.splice(+b.dataset.anxrm,1);draw()});
+   if($('#dEnt'))$('#dEnt').onclick=async()=>{if(st.anx.some(a=>a.up)){toast('Espera que os anexos acabem de enviar.');return}
+    grab();const base=T.find(x=>x.id===d.id)||d,v=$('#dC').value.trim(),ax=pron(),c=[...(base.comentarios||[])];
+    if(v||ax.length)c.push({p:me,t:v,at:Date.now(),tipo:'entrega',...(ax.length?{anexos:ax}:{})});
+    const o={...base,comentarios:c,checklist:st.checklist.filter(x=>x.t),estado:'feito',feito_em:Date.now(),feito_por:me,sugestao:false};
+    close();if(!await save(o,base))return;let nx=null;if(o.recorrencia){nx=nextOf(o);await save(nx,null)}
+    if(has(o,me)&&!T.some(x=>has(x,me)&&forToday(x)&&x.estado!=='feito'))setTimeout(()=>{celebrar()},350);
+    toast(elogio(o)+((ax.length||v)&&o.pedido_por&&o.pedido_por!==me?' · entregue a '+per(o.pedido_por).n.replace(/^Dra?\. /,''):'')+(nx?` · volta ${fmtD(nx.prazo).toLowerCase()}`:''))}}}
  draw();if(isNew)setTimeout(()=>$('#dT').focus(),0)}
 
 /* ---------- eventos ---------- */
@@ -951,6 +999,8 @@ document.addEventListener('click',e=>{
  const ib=e.target.closest('[data-ib]');if(ib){ibTab=ib.dataset.ib;try{sessionStorage.setItem('tp_ib',ibTab)}catch(x){}render();return}
  const sn=e.target.closest('[data-seen]');if(sn){markSeen([sn.dataset.seen]);return}
  const al=e.target.closest('[data-allseen]');if(al){const L=al.dataset.allseen==='equipa'?msgsTeam():msgsMine();markSeen(L.filter(m=>!m.ped&&!seen(m.k)).map(m=>m.k));return}
+ const ax=e.target.closest('[data-anx]');if(ax){e.preventDefault();abrirAnexo(ax.dataset.anx);return}
+ const th=e.target.closest('[data-thx]');if(th){const t=T.find(x=>x.id===th.dataset.thx);if(t&&canEditT(t)){th.disabled=true;const c=[...(t.comentarios||[]),{p:me,t:'❤️ Obrigada!',at:Date.now(),tipo:'obrigado'}];save({...t,comentarios:c},t).then(r=>{if(r){toast('Agradecimento enviado ❤️');markSeen([th.dataset.k])}})}return}
  const md=e.target.closest('[data-mdone]');if(md){const t=T.find(x=>x.id===md.dataset.mdone);if(t){toggleDone(t);markSeen([md.dataset.k])}return}
  const op=e.target.closest('[data-open]');if(op){ibOpen=false;render();const t=T.find(x=>x.id===op.dataset.open);if(t)drawer({...t});return}
  const se=e.target.closest('[data-see]');if(se){ibOpen=false;view='equipa';when='tudo';q=per(se.dataset.see).n;render();scrollTo({top:0});return}
