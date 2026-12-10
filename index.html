@@ -377,6 +377,7 @@ details[open] summary{margin-bottom:12px}
 .cbn{display:block;font-size:11.5px;font-weight:700;margin-bottom:1px}
 .cbt{font-size:14px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 .cbt a.clk{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.cstg{display:flex;gap:8px;overflow-x:auto;padding:10px 12px 0;border-top:1px solid var(--line);background:var(--card)}.cst{position:relative;flex:none;display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:5px 28px 5px 5px;max-width:220px}.cst img,.cst .csi{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;display:grid;place-items:center;font-size:22px;background:var(--line)}.cst small{font-size:11.5px;line-height:1.3;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:140px}.cst button{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--soft);cursor:pointer;font-size:13px;padding:2px 4px}.cstg+.ccomp{border-top:0}
 .cimgs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.cimg{border:0;padding:0;background:var(--line);border-radius:10px;overflow:hidden;cursor:pointer;width:200px;max-width:100%;aspect-ratio:4/3;display:block}.cimgs .cimg:not(:only-child){width:120px;aspect-ratio:1}.cimg img{width:100%;height:100%;object-fit:cover;display:block}.cb .anx{margin:2px 0 4px}
 .cbm{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:10.5px;color:var(--soft);margin-top:2px}
 .cba{display:none;gap:4px}
@@ -1007,6 +1008,7 @@ document.addEventListener('click',e=>{
  const al=e.target.closest('[data-allseen]');if(al){const L=al.dataset.allseen==='equipa'?msgsTeam():msgsMine();markSeen(L.filter(m=>!m.ped&&!seen(m.k)).map(m=>m.k));return}
  const ax=e.target.closest('[data-anx]');if(ax){e.preventDefault();e.stopPropagation();abrirAnexo(ax.dataset.anx);return}
  const cp=e.target.closest('[data-clip]');if(cp){e.preventDefault();clipK=cp.dataset.clip;clipIn.click();return}
+ const sr=e.target.closest('[data-stgrm]');if(sr){e.preventDefault();e.stopPropagation();const x=STG.f.splice(+sr.dataset.stgrm,1)[0];if(x&&x.u)try{URL.revokeObjectURL(x.u)}catch(er){}if(!STG.f.length)stgClear();render();return}
  const th=e.target.closest('[data-thx]');if(th){const t=T.find(x=>x.id===th.dataset.thx);if(t&&canEditT(t)){th.disabled=true;const c=[...(t.comentarios||[]),{p:me,t:'❤️ Obrigada!',at:Date.now(),tipo:'obrigado'}];save({...t,comentarios:c},t).then(r=>{if(r){toast('Agradecimento enviado ❤️');markSeen([th.dataset.k])}})}return}
  const md=e.target.closest('[data-mdone]');if(md){const t=T.find(x=>x.id===md.dataset.mdone);if(t){toggleDone(t);markSeen([md.dataset.k])}return}
  const op=e.target.closest('[data-open]');if(op){ibOpen=false;render();const t=T.find(x=>x.id===op.dataset.open);if(t)drawer({...t});return}
@@ -1113,7 +1115,7 @@ V.msgs=()=>{const C=convs().map(c=>{const L=msgsOf(c.k),l=L[L.length-1];return{.
  const list=`<div class="clist${cur?' hasc':''}"><div class="clh"><h1>Mensagens</h1>${'Notification' in window&&!notifOn?'<button class="btn sm" data-notif>Ligar avisos</button>':''}</div>${ord.map(c=>`<button class="ci${cur&&cur.k===c.k?' on':''}" data-chat="${c.k}">${c.g?'<span class="av" style="background:var(--gold)">E</span>':av(c.p,'')}<span class="cin"><b>${esc(c.n)}</b><small>${c.last?esc((c.last.p===me?'Tu: ':c.g?per(c.last.p).n.replace('Dra. ','')+': ':'')+firstLine(c.last.t)):esc(c.sub)}</small></span>${c.un?`<span class="cun">${c.un}</span>`:c.last?`<small class="cat">${ago(c.last.at)}</small>`:''}</button>`).join('')}</div>`;
  const th=cur?`<section class="cth"><header class="cthh"><button class="cbk" data-chat="" aria-label="Voltar">←</button>${cur.g?'<span class="av" style="background:var(--gold)">E</span>':av(cur.p,'')}<div><b>${esc(cur.n)}</b><small>${esc(cur.sub)}</small></div></header>
  <div class="cms" id="cms">${thread(cur.k)}</div>
- <form class="ccomp" data-send="${cur.k}">${clipBtn(cur.k)}${micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="Escreve ou fala…" aria-label="Mensagem"></textarea><button class="csend" aria-label="Enviar">${SEND}</button></form>
+ ${stgBar(cur.k)}<form class="ccomp" data-send="${cur.k}">${clipBtn(cur.k)}${micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="Escreve ou fala…" aria-label="Mensagem"></textarea><button class="csend" aria-label="Enviar">${SEND}</button></form>
  <p class="chint">Cada mensagem pode virar tarefa${isMgr()?' ou ideia':''}${matchMedia('(hover:hover)').matches?': passa o rato por cima da mensagem.':'.'}${SR?' O microfone passa a voz a texto.':''}</p></section>`:`<section class="cth cnone"><div class="cempty"><b>Escolhe uma conversa</b>Fala com cada pessoa ou com a equipa toda. Tudo fica aqui, sem WhatsApp.</div></section>`;
  return `<div class="chat">${list}${th}</div>`};
 
@@ -1295,14 +1297,17 @@ function modesBar(k){if(k==='ideias')return '';const o=otherOf(k),g=grpOf(k);
  ${modo==='tarefa'?(forTxt?`<span class="cfor">${esc(forTxt)}</span>`:`<label class="cfor">para <select id="k_tq" aria-label="Para quem é a tarefa">${pool.map(id=>`<option value="${id}">${id===me?'mim':esc(per(id).n)}</option>`).join('')}</select></label>`):''}</div>`}
 const CLIP='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg>';
 const clipBtn=k=>`<button type="button" class="mic" data-clip="${esc(k)}" aria-label="Enviar foto, vídeo ou ficheiro" title="Foto, vídeo ou ficheiro">${CLIP}</button>`;
-let CUP=0;async function enviarNaConversa(k,files){if(!files.length)return;const ta=$('#k_chat'),cap=ta?ta.value.trim():'';if(ta)ta.value='';
+let CUP=0;async function enviarNaConversa(k,files,cap){cap=String(cap||'').trim();if(!files.length)return;const ta=$('#k_chat');
  CUP++;toast(files.length>1?`A enviar ${files.length} ficheiros…`:'A enviar…');const out=[];
  for(const f of files){try{out.push(await enviarAnexo(f))}catch(e){toast(e.message||'Não foi possível enviar.')}}
  CUP--;if(!out.length){if(ta&&cap)ta.value=cap;return}
  const v=out.every(isImg)?(out.length>1?`📷 ${out.length} fotos`:'📷 Foto'):out.every(isVid)?(out.length>1?`🎬 ${out.length} vídeos`:'🎬 Vídeo'):(out.length>1?`📎 ${out.length} ficheiros`:'📎 '+out[0].nome);
  await sendMsg(k,cap||v,false,cap?{anexos:out}:{anexos:out,tauto:1});setTimeout(()=>{const c=$('#cms');if(c)c.scrollTop=c.scrollHeight},80)}
 let clipK=null;const clipIn=document.createElement('input');clipIn.type='file';clipIn.multiple=true;clipIn.accept=ANX_ACC;clipIn.hidden=true;document.body.appendChild(clipIn);
-clipIn.addEventListener('change',()=>{const fs=[...(clipIn.files||[])];clipIn.value='';if(clipK)enviarNaConversa(clipK,fs)});
+let STG={k:null,f:[]};const stgClear=()=>{STG.f.forEach(x=>{if(x.u)try{URL.revokeObjectURL(x.u)}catch(e){}});STG={k:null,f:[]}};
+clipIn.addEventListener('change',()=>{const fs=[...(clipIn.files||[])];clipIn.value='';if(!clipK||!fs.length)return;if(STG.k!==clipK)stgClear();STG.k=clipK;
+ for(const f of fs)STG.f.push({f,u:/^image\//.test(f.type)?URL.createObjectURL(f):null});render();setTimeout(()=>{const t=$('#k_chat');if(t)t.focus()},50)});
+const stgBar=k=>STG.k!==k||!STG.f.length?'':`<div class="cstg">${STG.f.map((x,i)=>`<span class="cst">${x.u?`<img src="${x.u}" alt="">`:`<span class="csi" aria-hidden="true">${/^video\//.test(x.f.type)?'🎬':'📄'}</span>`}<small>${esc(x.f.name)}<br>${fmtTam(x.f.size)}</small><button type="button" data-stgrm="${i}" aria-label="Tirar ${esc(x.f.name)}">✕</button></span>`).join('')}</div>`;
 const modeHint=k=>k==='ideias'?'Vai para a Jhennyfer, que decide quando se vê. Não entra como urgência.':modo==='tarefa'?'Cria a tarefa e envia-a nesta conversa. Escreve hoje, amanhã ou 25/11 no fim para o prazo; ! marca como urgente.':modo==='ideia'?'Vai para a Caixa de ideias e fica também nesta conversa.':modo==='comunicado'?'Fica afixado no topo do «O meu dia» de toda a equipa até cada pessoa carregar em «Li».':'Toca numa mensagem para a tornar tarefa ou ideia.';
 const modePh=k=>k==='ideias'?'Escreve ou grava a tua ideia…':modo==='tarefa'?'O que é preciso fazer?':modo==='ideia'?'Qual é a ideia?':modo==='comunicado'?'O que a equipa precisa de saber?':'Escreve uma mensagem…';
 let peekT=null;const BOOT=Date.now();
@@ -1323,7 +1328,7 @@ function chatW(){const dmU=dmUnread();
   const gi=g&&gInfo?`<div class="ginfo"><div class="gmem">${(g.membros||[]).map(id=>`<span class="gm">${av(id,'s')}${esc(id===me?'Tu':per(id).n)}</span>`).join('')}</div><div class="gact"><button class="btn sm" data-cnew="ga">+ Adicionar pessoas</button><button class="btn sm w" data-gsair>Sair do grupo</button></div></div>`:'';
   body=`<header class="cwh"><button class="cbk" data-chat="" aria-label="Voltar às conversas">←</button>${avOf(cur)}<div class="cwhn"${g?' data-ginfo role="button" tabindex="0" style="cursor:pointer"':''}><b>${esc(cur.n)}</b><small>${esc(cur.sub)}${g?' · '+(gInfo?'fechar':'ver'):''}</small></div><button class="cwx" data-cwt aria-label="Fechar">✕</button></header>${gi}
   <div class="cms" id="cms">${isI?ideThread():thread(cur.k)}</div>
-  ${rec?'':modesBar(cur.k)}<form class="ccomp m-${isI?'ideia':modo}" data-send="${cur.k}">${rec?recBar():`${!isI&&modo==='msg'?clipBtn(cur.k):''}${canRec()?`<button type="button" class="mic" data-rec="${cur.k}" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">${MIC}</button>`:micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="${modePh(cur.k)}" aria-label="${isI?'Ideia':'Mensagem'}"></textarea><button class="csend" aria-label="Enviar">${SEND}</button>`}</form>
+  ${rec?'':modesBar(cur.k)}${rec||isI?'':stgBar(cur.k)}<form class="ccomp m-${isI?'ideia':modo}" data-send="${cur.k}">${rec?recBar():`${!isI&&modo==='msg'?clipBtn(cur.k):''}${canRec()?`<button type="button" class="mic" data-rec="${cur.k}" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">${MIC}</button>`:micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="${modePh(cur.k)}" aria-label="${isI?'Ideia':'Mensagem'}"></textarea><button class="csend" aria-label="Enviar">${SEND}</button>`}</form>
   <p class="chint">${modeHint(cur.k)}</p>`}
  const an=cwAnim;cwAnim=false;return pk+`<section class="cwp${an?' anim':''}" role="dialog" aria-label="Conversas">${body}</section>`+fab}
 async function sendTyped(k,v,voz,extra){const md=k==='ideias'?'ideia0':modo;v=String(v||'').trim();
@@ -1456,7 +1461,9 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){e.p
  if(e.target.closest('[data-insclose]')||e.target.id==='ovI'){$('#ovl').innerHTML=''}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('submit',async e=>{
- const f=e.target.closest('[data-send]');if(f){e.preventDefault();const t=$('#k_chat');if(!t||!t.value.trim())return;const v=t.value,voz=vozIds.has('k_chat');vozIds.delete('k_chat');stopMic();t.value='';
+ const f=e.target.closest('[data-send]');if(f){e.preventDefault();const t=$('#k_chat');
+  if(STG.k===f.dataset.send&&STG.f.length&&f.dataset.send!=='ideias'){const fs=STG.f.map(x=>x.f),cap=t?t.value:'';if(t)t.value='';vozIds.delete('k_chat');stopMic();stgClear();render();enviarNaConversa(f.dataset.send,fs,cap);return}
+  if(!t||!t.value.trim())return;const v=t.value,voz=vozIds.has('k_chat');vozIds.delete('k_chat');stopMic();t.value='';
   if(!(f.dataset.send==='ideias'?await newIde(v,me,voz):await sendTyped(f.dataset.send,v,voz))){const t2=$('#k_chat');if(t2)t2.value=v}else{const t2=$('#k_chat');if(t2&&matchMedia('(min-width:761px)').matches)t2.focus()}return}
  const n=e.target.closest('[data-ideanew]');if(n){e.preventDefault();const t=$('#k_idea');if(!t||!t.value.trim())return;const v=t.value,voz=vozIds.has('k_idea');vozIds.delete('k_idea');stopMic();t.value='';if(!await newIde(v,me,voz)){const t2=$('#k_idea');if(t2)t2.value=v}else{ideTab='novas';render()}}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='k_chat'&&matchMedia('(hover:hover)').matches){e.preventDefault();e.target.closest('form').requestSubmit()}});
