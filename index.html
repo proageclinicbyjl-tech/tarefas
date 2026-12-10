@@ -1058,6 +1058,10 @@ try{const u=new URLSearchParams(location.search),a=u.get('abrir');if(a&&/^(meu|m
 let PUSH=null;
 const pairK=(a,b)=>[a,b].sort().join('__');
 const isG=k=>k==='grupo'||String(k).startsWith('g:');
+/* grupo «Equipa»: só estas pessoas (a lista vem de config/equipa no servidor) */
+let EQ=['joana','jhennyfer','brenda','flavia'];const naEq=()=>EQ.includes(me);
+const eqNomes=()=>{const n=EQ.map(x=>per(x).n);return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:n.join('')};
+const mPath=(k,id)=>k==='grupo'?`grupo/geral/m/${id}`:String(k).startsWith('g:')?`gm/${k.slice(2)}/m/${id}`:`dm/${k}/m/${id}`;
 const otherOf=k=>isG(k)||k==='ideias'?null:k.split('__').find(x=>x!==me);
 const grpOf=k=>String(k).startsWith('g:')?GRP.find(g=>g.id===k.slice(2)):null;
 const myGroups=()=>GRP.filter(g=>(g.membros||[]).includes(me));
@@ -1096,7 +1100,7 @@ async function askNotif(){if(!('Notification' in window)){toast(isIOS&&!isStanda
  toast(fechado?'Avisos ligados neste aparelho, mesmo com a app fechada.':'Avisos ligados neste aparelho, enquanto as Tarefas estiverem abertas.');render()}
 
 /* ---------- mensagens ---------- */
-const convs=()=>[{k:'grupo',n:'Equipa',sub:'A equipa toda',g:1},...myGroups().map(g=>({k:'g:'+g.id,gid:g.id,n:g.nome||'Grupo',sub:gMembers(g),g:2})),...P.filter(p=>p.id!==me).map(p=>({k:pairK(me,p.id),p:p.id,n:p.n,sub:p.r}))];
+const convs=()=>[...(naEq()?[{k:'grupo',n:'Equipa',sub:eqNomes(),g:1}]:[]),...myGroups().map(g=>({k:'g:'+g.id,gid:g.id,n:g.nome||'Grupo',sub:gMembers(g),g:2})),...P.filter(p=>p.id!==me).map(p=>({k:pairK(me,p.id),p:p.id,n:p.n,sub:p.r}))];
 const msgsOf=k=>(k==='grupo'?GR:String(k).startsWith('g:')?(GM[k.slice(2)]||[]):(DM[k]||[]));
 const unreadOf=k=>{const r=LID['dm:'+k]||0,lim=Date.now()-30*DAY;return msgsOf(k).filter(m=>m.p!==me&&m.at>r&&m.at>lim).length};
 const dmUnread=()=>approved()?convs().reduce((s,c)=>s+unreadOf(c.k),0):0;
@@ -1117,11 +1121,11 @@ function cAnx(list){if(!list||!list.length)return '';const im=list.filter(a=>isI
  return (im.length?`<div class="cimgs">${im.map(a=>`<button type="button" class="cimg" data-anx="${esc(a.path)}" aria-label="Abrir ${esc(a.nome||'foto')}"><img data-th="${esc(a.path)}" alt=""></button>`).join('')}</div>`:'')+anxHtml(ot)}
 function bubble(m,k){const mine=m.p===me,sys=m.sys,au=m.audio||m.up;
  if(sys)return `<div class="cbs">${esc(m.t)}</div>`;
- const acts=m.up||m.tipo||selMsg!==m.id?'':`<div class="c2t${mine?' me':''}"><button type="button" data-m2t="${k}|${m.id}">Tornar tarefa</button><span aria-hidden="true">·</span><button type="button" data-m2i="${k}|${m.id}">Tornar ideia</button></div>`;
+ const acts=m.tipo==='comunicado'&&mine&&m.cid&&isMgr()?`<div class="c2t me"><button type="button" data-comedit="${esc(m.cid)}">✏️ Editar comunicado</button></div>`:m.up||m.tipo||selMsg!==m.id?'':`<div class="c2t${mine?' me':''}"><button type="button" data-m2t="${k}|${m.id}">Tornar tarefa</button><span aria-hidden="true">·</span><button type="button" data-m2i="${k}|${m.id}">Tornar ideia</button></div>`;
  return `<div class="cb${mine?' me':''}${au?' au':''}${m.tipo?' t-'+m.tipo:''}${selMsg===m.id?' sel':''}" data-mid="${m.id}"${m.up||m.tipo?'':` data-msel="${m.id}"`}>${tipoChip(m)}${!mine&&isG(k)?`<span class="cbn" style="color:${per(m.p).c}">${esc(per(m.p).n)}</span>`:''}${au?audioHtml(m)+trHtml(m.t):(m.anexos?cAnx(m.anexos):'')+(m.tauto?'':`<div class="cbt">${linkify(esc(m.t)).replace(/\n/g,'<br>')}</div>`)}
- <div class="cbm">${m.voz&&!au?'<span title="Escrito por voz">🎙</span>':''}<span>${hhmm(m.at)}</span></div></div>${acts}`}
+ <div class="cbm">${m.voz&&!au?'<span title="Escrito por voz">🎙</span>':''}${m.editado?'<span>editado</span>':''}<span>${hhmm(m.at)}</span></div></div>${acts}`}
 function thread(k){const L=[...msgsOf(k),...PEND.filter(x=>x.k===k)];let out='',d0='';for(const m of L){const d=iso(new Date(m.at));if(d!==d0){out+=`<div class="cday">${dia(m.at)}</div>`;d0=d}out+=bubble(m,k)}
- return out||`<div class="cempty">${k==='grupo'?'<b>Equipa</b>Aqui falas com a equipa toda.':grpOf(k)?'<b>Grupo criado</b>Escreve a primeira mensagem.':'<b>Conversa nova</b>Escreve ou grava a primeira mensagem.'}</div>`}
+ return out||`<div class="cempty">${k==='grupo'?'<b>Equipa</b>Aqui falam '+esc(eqNomes())+'.':grpOf(k)?'<b>Grupo criado</b>Escreve a primeira mensagem.':'<b>Conversa nova</b>Escreve ou grava a primeira mensagem.'}</div>`}
 V.msgs=()=>{const C=convs().map(c=>{const L=msgsOf(c.k),l=L[L.length-1];return{...c,last:l,un:unreadOf(c.k)}});
  const ord=[C[0],...C.slice(1).sort((a,b)=>((b.last&&b.last.at)||0)-((a.last&&a.last.at)||0))];
  const cur=chatK&&C.find(c=>c.k===chatK);
@@ -1147,9 +1151,25 @@ function comBlock(){if(!me)return '';const act=COM.filter(c=>!c.retirado).sort((
  const lido=c=>c.por===me||!!CL[c.id+'__'+me];const un=act.filter(c=>!lido(c));const show=comOpen?act:un;
  const quem=P.filter(p=>p.id!==undefined).map(p=>p.id);
  const card=c=>{const L=quem.filter(x=>x!==c.por&&CL[c.id+'__'+x]),F=quem.filter(x=>x!==c.por&&!CL[c.id+'__'+x]);
-  return `<div class="com${lido(c)?' lida':''}"><span class="comh">📣 Comunicado · ${esc(per(c.por).n)} · ${ago(c.criado)}</span><b>${esc(c.titulo||'')}</b>${c.texto&&c.texto!==c.titulo?`<p>${esc(String(c.texto).startsWith(c.titulo)?String(c.texto).slice(c.titulo.length).trim():c.texto)}</p>`:''}
-  <div class="comf">${!lido(c)?`<button class="btn pri" data-comli="${c.id}">Li ✓</button>`:''}${isMgr()?`<small>Lido por ${L.length} de ${L.length+F.length}${F.length&&F.length<=4?` · falta: ${esc(F.map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', '))}`:''}</small><button class="btn" data-comret="${c.id}" style="margin-left:auto">Retirar</button>`:''}</div></div>`};
+  return `<div class="com${lido(c)?' lida':''}"><span class="comh">📣 Comunicado · ${esc(per(c.por).n)} · ${ago(c.criado)}${c.editado?' · editado':''}</span><b>${esc(c.titulo||'')}</b>${c.texto&&c.texto!==c.titulo?`<p>${esc(String(c.texto).startsWith(c.titulo)?String(c.texto).slice(c.titulo.length).trim():c.texto)}</p>`:''}
+  <div class="comf">${!lido(c)?`<button class="btn pri" data-comli="${c.id}">Li ✓</button>`:''}${isMgr()?`<small>Lido por ${L.length} de ${L.length+F.length}${F.length&&F.length<=4?` · falta: ${esc(F.map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', '))}`:''}</small>${c.por===me?`<button class="btn" data-comedit="${c.id}" style="margin-left:auto">Editar</button>`:''}<button class="btn" data-comret="${c.id}"${c.por===me?'':' style="margin-left:auto"'}>Retirar</button>`:''}</div></div>`};
  return `<div class="coms">${show.map(card).join('')}${act.length>un.length||comOpen?`<button class="comall" data-comver>${comOpen?'Esconder comunicados lidos':`📣 Ver comunicados (${act.length})`}</button>`:''}</div>`}
+function comEdit(cid){const c=COM.find(x=>x.id===cid);if(!c||!isMgr()||c.por!==me){toast('Só quem publicou pode editar este comunicado.');return}
+ if(document.getElementById('ceOv'))return;const keepEd=editing;editing={comedit:cid};
+ const ov=document.createElement('div');ov.id='ceOv';ov.className='ov';ov.style.zIndex='9999';
+ ov.innerHTML=`<div class="drawer" role="dialog" aria-label="Editar comunicado" style="max-width:480px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:var(--gold)">📣 Editar comunicado</span><button class="btn" id="ceX" type="button">Fechar</button></div>
+ <div class="fld"><label for="ceT">Texto do comunicado</label><textarea id="ceT" rows="6"></textarea></div><p class="note" style="margin:0">Muda no topo do «O meu dia» de toda a equipa e na conversa onde foi enviado. Quem já carregou em «Li» não volta a ser avisado.</p><p class="note" id="ceErr" style="margin:0;color:var(--red)"></p>
+ <div class="foot"><span></span><button class="btn pri" id="ceS" type="button">Guardar</button></div></div>`;
+ document.body.appendChild(ov);const ta=ov.querySelector('#ceT');ta.value=c.texto||c.titulo||'';ta.focus();
+ const close=()=>{ov.remove();editing=keepEd;render()};
+ ov.addEventListener('click',e=>{if(e.target===ov)close()});ov.querySelector('#ceX').onclick=close;
+ ov.querySelector('#ceS').onclick=async()=>{const t=ta.value.trim();if(!t){ov.querySelector('#ceErr').textContent='Escreve o comunicado.';return}
+  const b=ov.querySelector('#ceS');b.disabled=true;const at=Date.now(),o={...c};delete o.id;o.texto=t;o.titulo=firstLine(t);o.editado=at;
+  const ms=[];for(const [k,L] of [['grupo',GR],...Object.entries(GM).map(([g,L])=>['g:'+g,L]),...Object.entries(DM)])for(const m of (L||[]))if(m.tipo==='comunicado'&&m.cid===cid&&m.p===me)ms.push([k,m]);
+  try{await put('comunicados/'+cid,o);Object.assign(c,{texto:t,titulo:o.titulo,editado:at});
+   for(const [k,m] of ms){const n={...m};delete n.id;n.t=t;n.editado=at;await put(mPath(k,m.id),n);m.t=t;m.editado=at}
+   ov.remove();editing=keepEd;render();toast('Comunicado atualizado')}catch(e){b.disabled=false;ov.querySelector('#ceErr').textContent='Não foi possível guardar. Tenta outra vez.'}}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-comedit]');if(b){e.preventDefault();comEdit(b.dataset.comedit)}});
 async function newCom(texto,extra){texto=String(texto||'').trim();if(!texto||!isMgr())return null;const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
  const o={titulo:firstLine(texto),texto,por:me,criado:Date.now(),retirado:false,...(extra||{})};COM=[...COM,{id,...o}];render();
  try{await put('comunicados/'+id,o);return {id,...o}}catch(e){COM=COM.filter(x=>x.id!==id);render();toast('Não foi possível publicar o comunicado.');return null}}
@@ -1285,8 +1305,8 @@ function ideThread(){let out=isMgr()?'<button type="button" class="cbs cbl" data
  return out+(myIdeas().length||PEND.some(x=>x.k==='ideias')?'':`<div class="cempty"><b>Tiveste uma ideia?</b>Escreve-a ou grava-a aqui. Vai para a Jhennyfer, que decide quando se vê. Não entra como urgência.</div>`)}
 function chatList(){const C=convs().map(c=>{const L=msgsOf(c.k),l=L[L.length-1];return{...c,last:l,un:unreadOf(c.k)}});const mi=myIdeas(),li=mi[mi.length-1];
  const cx={k:'ideias',n:'Caixa de ideias',sub:me===JH?'As tuas ideias. A triagem está no separador Ideias.':'Tiveste uma ideia? Vai para a Jhennyfer.',ide:1,last:li?{p:me,t:li.titulo,at:li.criado,audio:li.audio}:null,un:0};
- const rest=C.slice(1).filter(c=>c.last||c.g===2||c.k===chatK).sort((a,b)=>((b.last&&b.last.at)||(b.g===2?(grpOf(b.k)||{}).criado||0:0))-((a.last&&a.last.at)||(a.g===2?(grpOf(a.k)||{}).criado||0:0)));
- return[cx,C[0],...rest]}
+ const eq=C.find(c=>c.k==='grupo'),rest=C.filter(c=>c.k!=='grupo').filter(c=>c.last||c.g===2||c.k===chatK).sort((a,b)=>((b.last&&b.last.at)||(b.g===2?(grpOf(b.k)||{}).criado||0:0))-((a.last&&a.last.at)||(a.g===2?(grpOf(a.k)||{}).criado||0:0)));
+ return[cx,...(eq?[eq]:[]),...rest]}
 const NEWC='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
 const lastTxt=(c)=>c.last?esc((c.last.p===me?'Tu: ':c.g?per(c.last.p).n.replace(/^Dra?\. /,'')+': ':'')+(c.last.sys?c.last.t:(c.last.tipo==='tarefa'?'☐ ':c.last.tipo==='ideia'?'💡 ':c.last.tipo==='comunicado'?'📣 ':'')+(firstLine(c.last.t)||(c.last.audio?'🎙 Mensagem de voz':'')))):esc(c.sub);
 function pickPeople(){const qq=norm(($('#k_cs')||{}).value||'');return P.filter(p=>p.id!==me&&(!qq||norm(p.n+' '+p.r).includes(qq)))}
@@ -1304,7 +1324,7 @@ function chatNew(){const g=cNew==='g'||cNew==='ga',ga=cNew==='ga',gr=ga?grpOf(ch
  <div class="cwf"><button class="btn pri" data-gcriar ${n?'':'disabled'}>${ga?'Adicionar':'Criar grupo'}</button></div>`}
 function taskQuem(k){if(!isMgr())return me;const o=otherOf(k);if(o)return o;const s=$('#k_tq');return s&&s.value?s.value:me}
 function modesBar(k){if(k==='ideias')return '';const o=otherOf(k),g=grpOf(k);
- const pool=k==='grupo'?P.map(p=>p.id):g?(g.membros||[]):[];
+ const pool=k==='grupo'?[...EQ]:g?(g.membros||[]):[];
  const forTxt=!isMgr()?'para ti':o?'para '+per(o).n:'';
  return `<div class="cmodes" role="radiogroup" aria-label="O que estás a enviar">${[['msg','💬','Mensagem'],['tarefa','☐','Tarefa'],['ideia','💡','Ideia'],...(isMgr()?[['comunicado','📣','Comunicado']]:[])].map(([v,i,l])=>`<button type="button" role="radio" aria-checked="${modo===v}" class="cmd${modo===v?' on':''}" data-modo="${v}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}
  ${modo==='tarefa'?(forTxt?`<span class="cfor">${esc(forTxt)}</span>`:`<label class="cfor">para <select id="k_tq" aria-label="Para quem é a tarefa">${pool.map(id=>`<option value="${id}">${id===me?'mim':esc(per(id).n)}</option>`).join('')}</select></label>`):''}</div>`}
@@ -1508,6 +1528,7 @@ let timer=0;
  db.collection('pedidos').onSnapshot(s=>{PED={};s.docs.forEach(d=>PED[d.id]=d.data());resolveNames();later()},()=>{});
  db.collection('tasks').onSnapshot(s=>{TB=s.docs.map(d=>({id:d.id,...d.data()}));if(!s.metadata?.fromCache)ready();later()},()=>{clearTimeout(timer);offline=true;loaded=true;render()});
  db.collection('ideias').onSnapshot(s=>{const old=IDE;IDE=s.docs.map(d=>({id:d.id,...d.data()}));if(me===JH){const nw=IDE.filter(i=>i.por!==me&&(i.criado||0)>lastSeenAt&&!old.some(o=>o.id===i.id));if(nw.length)notify(nw.map(i=>({titulo:'Nova ideia de '+per(i.de).n,corpo:i.titulo,tag:'ide'+i.id})))}later()},()=>{});
+ db.collection('config').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='equipa');const L=d&&d.data().membros;if(Array.isArray(L)&&L.join()!==EQ.join()){EQ=L;render()}},()=>{});
  db.collection('comunicados').onSnapshot(s=>{const old=COM;COM=s.docs.map(d=>({id:d.id,...d.data()}));const nw=COM.filter(c=>c.por!==me&&!c.retirado&&(c.criado||0)>lastSeenAt&&!old.some(o=>o.id===c.id));if(nw.length)notify(nw.map(c=>({titulo:'📣 Comunicado de '+per(c.por).n,corpo:c.titulo,tag:'com'+c.id})));later()},()=>{});
  db.collection('cl').onSnapshot(s=>{CL={};s.docs.forEach(d=>CL[d.id]=d.data());later()},()=>{});
  db.collection('grupos').onSnapshot(s=>{GRP=s.docs.map(d=>({id:d.id,...d.data()}));watchGroups();later()},()=>{});
