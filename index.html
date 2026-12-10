@@ -608,7 +608,7 @@ const has=(t,p)=>t.quem===p||(t.com||[]).includes(p);
 const quemNomes=t=>quemTodos(t).map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', ');
 
 /* junta as tarefas da gestão (tasks), o que cada pessoa mudou nas suas (t/<id>/ov) e as que criou para si (t/<id>/n) */
-let T=[];
+let T=[],APG=[];
 const FRASES=["Hoje é um ótimo dia para fazer alguém sorrir. Começa por ti 🌿","Pequenos passos todos os dias fazem coisas enormes.","O café ajuda, mas quem faz a magia és tu ☕✨","Respira fundo. Uma tarefa de cada vez e o dia fica leve.","Sabes qual é o melhor tratamento anti-idade? Rir. E esse é grátis 😄","Tu és a razão pela qual as pacientes saem daqui a sorrir.","A tua energia é contagiante. Espalha-a por aí 💛","Feito é melhor do que perfeito. E perfeito também fica bem 😉","Hoje vais arrasar. O círculo das tarefas já está com medo de ti ⭕","Sê a pessoa que tu gostavas de encontrar na receção.","O sucesso é a soma de pequenos esforços repetidos dia após dia.","Lembrete amigo: bebe água. As plantas e as pessoas agradecem 💧","Quem trabalha com amor nunca trabalha sozinho.","Uma equipa unida faz o impossível parecer fácil.","Se hoje correr mal, amanhã há café outra vez ☕","Acredita: tu és mais capaz do que pensas.","Gentileza é o nosso melhor protocolo regenerativo 🌸","Hoje é dia de riscar tarefas e de receber elogios.","O teu sorriso também é um tratamento. Aplica sem moderação 😊","Devagar se vai longe. Mas com organização chega-se mais depressa 😉","Cada paciente bem recebida é uma vitória da equipa.","A felicidade também se treina. Hoje é dia de treino 💪","Piadinha do dia: o botox foi a uma festa e ninguém o viu franzir a testa 😄","Tudo o que fazes com cuidado volta para ti multiplicado.","Não contes os dias. Faz com que os dias contem.","Tu fazes parte de algo bonito. Obrigada por estares aqui 💛","Uma boa receção é como um bom abraço: faz toda a diferença 🤗","Hoje o teu único concorrente és tu de ontem.","Piadinha do dia: porque é que o ácido hialurónico é tão popular? Porque preenche todas as vagas 😄","Faz hoje aquilo que o teu eu de amanhã vai agradecer.","O impossível só demora um bocadinho mais.","A atitude é uma coisa pequena que faz uma grande diferença.","Hoje é um bom dia para ter um bom dia ☀️","Quem planta cuidado colhe confiança.","Sê luz, mesmo nos dias nublados do Porto 🌦️","O teu trabalho importa. Mesmo quando ninguém está a ver.","Piadinha do dia: a agenda disse ao telefone «tu completas-me» 📞💛","Celebra as pequenas vitórias. Elas são as maiores.","Uma mente calma resolve tudo mais depressa. Respira 🌿","A excelência não é um ato, é um hábito.","Quando a equipa brilha, a clínica brilha ✨","Hoje vais fazer a diferença na vida de alguém.","Piadinha do dia: sabes o que o post-it disse à tarefa? «Não me largues» 🗒️","Coragem: o primeiro passo é sempre o mais difícil, e tu já o deste.","Organização é carinho com o futuro.","O melhor ainda está para vir. E vem já a seguir ao café ☕","Onde há vontade, há caminho.","Somos o que fazemos todos os dias. Hoje faz algo bonito.","Agradece, sorri e avança. Funciona sempre 🙏","Piadinha do dia: o laser estava tão bem disposto que até brilhava 😄","Tens tudo o que precisas para hoje correr bem.","O segredo da juventude? Rir muito e beber água. Já sabes 😉","Quem dá o seu melhor nunca perde.","Cada «obrigada» que dizes hoje volta em dobro.","A tua calma é um presente para quem está à tua volta.","Grandes equipas não nascem feitas. Constroem-se todos os dias.","Hoje é dia de pôr o coração em tudo o que fazes 💛","Piadinha do dia: a seringa e a agulha casaram. Foi amor à primeira picada 💉😄","Faz com amor ou não faças. Mas faz 😉","O dia de hoje nunca mais se repete. Aproveita-o bem.","Tu inspiras mais pessoas do que imaginas.","Mente positiva, dia produtivo ✨"];
 const fraseDoDia=()=>{const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);let h=0;for(const c of String(me||''))h=(h*31+c.charCodeAt(0))%997;return FRASES[(d+h)%FRASES.length]};
 let COM=[],CL={},comOpen=false,EMC=null;
@@ -641,15 +641,15 @@ function elogio(t){let m='Feito ✓';if(t.prazo){const dd=Math.round((new Date(t
  const s=semana(me);if(s.n>=5&&s.n%5===0)m+=` · já são ${s.n} esta semana 🌟`;return m}
 
 function build(){
- const out=[];
- for(const b of TB){const t={...b,_src:'base',comentarios:[...(b.comentarios||[])]};
+ const out=[],ap=[];
+ for(const b of TB){if(b.apagada){ap.push({...b,_src:'base'});continue}const t={...b,_src:'base',comentarios:[...(b.comentarios||[])]};
   for(const u of quemTodos(t).flatMap(uidsOf)){const o=(OV[u]||{})[t.id];if(!o)continue;
    if((o.at||0)>(t.estado_at||t.criado||0)){t.estado=o.estado;t.feito_em=o.feito_em||null;t.feito_por=o.feito_por||null;t.espera_por=o.espera_por||null;t.atualizado=o.at}
    if(o.checklist&&(o.ck_at||0)>(t.ck_at||0))t.checklist=o.checklist;
    if(o.comentarios)t.comentarios.push(...o.comentarios)}
   t.comentarios.sort((a,b)=>a.at-b.at);out.push(t)}
- for(const u in NV){const p=MEM[u];if(!p)continue;for(const n of NV[u])out.push({...n,quem:p,_src:'nv',_uid:u})}
- T=out}
+ for(const u in NV){const p=MEM[u];if(!p)continue;for(const n of NV[u]){if(n.apagada){ap.push({...n,quem:p,_src:'nv',_uid:u});continue}out.push({...n,quem:p,_src:'nv',_uid:u})}}
+ T=out;APG=ap}
 const canEditT=t=>isMgr()||(approved()&&has(t,me));
 
 const open=t=>t.estado!=='feito';
@@ -691,10 +691,22 @@ async function save(t,prev){
   }
   return true
  }catch(e){toast('Não foi possível guardar. Tenta outra vez.');build();render();return false}}
-async function remove(t){
+async function remove(t,motivo){
  if(!(isMgr()||(t._src==='nv'&&t.quem===me))){toast('Só a gestão apaga tarefas que não criaste.');return}
  T=T.filter(x=>x.id!==t.id);render();
- try{if(t._src==='nv')await del(`t/${t._uid}/n/${t.id}`);else await del('tasks/'+t.id)}catch(e){toast('Não foi possível apagar');build();render()}}
+ const ap={motivo:String(motivo||'').slice(0,500),por:me,em:Date.now()};
+ // não some de vez: fica guardada com o motivo, para a gestão ver em «Apagadas»
+ try{if(t._src==='nv')await put(`t/${t._uid}/n/${t.id}`,{...clean(t),apagada:ap});else{const b=TB.find(x=>x.id===t.id)||clean(t);await put('tasks/'+t.id,{...clean(b),apagada:ap})}}catch(e){toast('Não foi possível apagar');build();render()}}
+async function repor(t){if(!isMgr())return;const o=clean(t);delete o.apagada;
+ try{if(t._src==='nv')await put(`t/${t._uid}/n/${t.id}`,o);else await put('tasks/'+t.id,o);toast('Tarefa reposta')}catch(e){toast('Não foi possível repor')}}
+function apgModal(){const dt=x=>new Date(x).toLocaleString('pt-PT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const draw=()=>{const L=[...APG].sort((a,b)=>((b.apagada||{}).em||0)-((a.apagada||{}).em||0));
+ $('#ovl').innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-label="Tarefas apagadas" style="max-width:520px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:var(--gold)">Tarefas apagadas</span><button class="btn" id="aClose">Fechar</button></div>
+ <p class="note" style="margin:0">Quem apagou, quando e porquê. Se foi engano, carrega em Repor.</p>
+ <div class="fld cm">${L.map(t=>{const a=t.apagada||{};return `<div><small>${esc(per(a.por).n||'?')} · ${a.em?dt(a.em):''}</small><b>${esc(t.titulo||'Sem título')}</b><br>${esc(a.motivo||'Sem motivo')}<br><button class="btn" type="button" data-rep="${esc(t.id)}" style="margin-top:6px">Repor</button></div>`}).join('')||'<p class="note" style="margin:0">Nenhuma tarefa apagada.</p>'}</div></div></div>`;
+ $('#aClose').onclick=close;$('#ov').onclick=async e=>{if(e.target.id==='ov')return close();const r=e.target.closest('[data-rep]');if(r){const t=APG.find(x=>x.id===r.dataset.rep);if(t){r.disabled=true;await repor(t);APG=APG.filter(x=>x!==t);draw()}}}};
+ const close=()=>{$('#ovl').innerHTML='';editing=null;render()};editing={apg:1};draw()}
 function nextDate(t){const b=t.prazo&&t.prazo>TODAY()?t.prazo:TODAY();
  if(t.recorrencia==='diaria'){let d=addD(b,1);if(new Date(d+'T12:00').getDay()===0)d=addD(d,1);return d}
  if(t.recorrencia==='semanal'){let d=addD(t.prazo||b,7);while(d<=TODAY())d=addD(d,7);return d}
@@ -895,7 +907,7 @@ function render(){
 function side(){const base=view==='meu'?T.filter(t=>has(t,me)):T,f=x=>x.filter(t=>!fA||t.area===fA);
  const c=k=>{const w=when;when=k;const n=f(pick(base)).filter(k==='feitas'?()=>true:open).length;when=w;return n};
  const it=(k,l,ic,red)=>{const n=c(k);return `<button class="si${when===k?' on':''}" data-when="${k}"><span class="ic">${ic}</span>${l}<span class="n${red&&n?' r':''}">${n||''}</span></button>`};
- $('#side').innerHTML=`<div class="lb">${view==='meu'?'As minhas':'Ver'}</div>${it('hoje','Hoje','☀')}${it('semana','Esta semana','▦')}${it('tudo','Tudo por fazer','☰')}${it('atrasadas','Atrasadas','!',true)}${it('espera','À espera','◷')}${it('feitas','Feitas','✓')}
+ $('#side').innerHTML=`<div class="lb">${view==='meu'?'As minhas':'Ver'}</div>${it('hoje','Hoje','☀')}${it('semana','Esta semana','▦')}${it('tudo','Tudo por fazer','☰')}${it('atrasadas','Atrasadas','!',true)}${it('espera','À espera','◷')}${it('feitas','Feitas','✓')}${isMgr()&&APG.length?`<button class="si" data-apg="1"><span class="ic">🗑</span>Apagadas<span class="n">${APG.length}</span></button>`:''}
  <p class="ql">Problemas e ideias no <a href="https://claude.ai/artifact/8mxtypygWvDd27qhJnfi1w#melhorias" target="_blank" rel="noopener">quadro vivo ↗</a></p>`}
 
 /* ---------- gaveta ---------- */
@@ -963,7 +975,7 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
    close();if(!await save(o,prev))return;
    if(o.estado==='feito'&&!wasDone&&o.recorrencia)await save(nextOf(o),null);
    toast(isNew?`Criada para ${quemNomes(o)}`:o.estado==='feito'&&!wasDone?elogio(o):'Guardado');if(_as)_as(o)};
-  if($('#dDel'))$('#dDel').onclick=()=>{const b=$('#dDel');if(b.dataset.sure){const keep=T.find(x=>x.id===d.id);close();remove(d);toast('Tarefa apagada',()=>save({...keep},null))}else{b.dataset.sure=1;b.textContent='Tens a certeza? Carrega outra vez'}};
+  if($('#dDel'))$('#dDel').onclick=()=>{const b=$('#dDel');if(b.dataset.sure){const m=($('#dMot')||{}).value?.trim()||'';if(m.length<3){toast('Escreve porque é que vais apagar.');$('#dMot').focus();return}const keep=T.find(x=>x.id===d.id);close();remove(d,m);toast('Tarefa apagada',()=>save({...keep},null))}else{b.dataset.sure=1;b.textContent='Confirmar apagar';b.closest('.foot').insertAdjacentHTML('beforebegin','<div class="fld" id="dMotW"><label for="dMot">Porque é que vais apagar esta tarefa? <small class="labh">obrigatório</small></label><textarea id="dMot" rows="2" maxlength="500" placeholder="Ex.: estava repetida, já não é preciso, foi feita noutra tarefa"></textarea></div>');$('#dMot').focus()}};
   if($('#dC')){const pron=()=>st.anx.filter(a=>!a.up).map(a=>a.link?{link:a.link,nome:a.nome}:{path:a.path,nome:a.nome,mime:a.mime,tam:a.tam});
    const send=async()=>{const v=$('#dC').value.trim(),ax=pron();if(!v&&!ax.length)return;if(st.anx.some(a=>a.up)){toast('Espera que os anexos acabem de enviar.');return}
     grab();const base=T.find(x=>x.id===d.id)||d;const voz=vozIds.has('dC');vozIds.delete('dC');stopMic();
@@ -1014,6 +1026,7 @@ document.addEventListener('click',e=>{
  const op=e.target.closest('[data-open]');if(op){ibOpen=false;render();const t=T.find(x=>x.id===op.dataset.open);if(t)drawer({...t});return}
  const se=e.target.closest('[data-see]');if(se){ibOpen=false;view='equipa';when='tudo';q=per(se.dataset.see).n;render();scrollTo({top:0});return}
  const v=e.target.closest('[data-v]');if(v){ibOpen=false;view=v.dataset.v;try{sessionStorage.setItem('tp_view',view)}catch(x){}render();scrollTo({top:0});return}
+ if(e.target.closest('[data-apg]')){apgModal();return}
  const w=e.target.closest('[data-when]');if(w){when=w.dataset.when;render();return}
  if(e.target.closest('#aBtn')){aOpen=!aOpen;render();return}
  const fa=e.target.closest('[data-fa]');if(fa){fA=fa.dataset.fa;aOpen=false;render();return}
