@@ -251,6 +251,7 @@ details[open] summary{margin-bottom:12px}
 .bell:hover,.bell.on{background:rgba(239,230,218,.1);border-color:var(--gold2)}
 .bell .bd,.bnav .bd{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bar)}
 .whow{position:relative}
+.wm.nm{width:250px}.wm.nm button{display:flex;gap:10px;align-items:center}.wm.nm button small{display:block;font-weight:400;color:var(--soft);font-size:11.5px}.wm.nm .ni{font-size:18px;width:22px;text-align:center}
 .who{cursor:pointer}
 .wm{position:absolute;right:0;top:calc(100% + 8px);z-index:40;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(20,16,14,.18);width:270px;padding:12px;display:flex;flex-direction:column;gap:10px}
 .wmh{display:flex;gap:10px;align-items:center}.wmh small{display:block;color:var(--soft);font-size:12px}
@@ -375,6 +376,8 @@ details[open] summary{margin-bottom:12px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cb.me{background:#3a2f22;border-color:#4d3e2c}}
 .cbn{display:block;font-size:11.5px;font-weight:700;margin-bottom:1px}
 .cbt{font-size:14px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+.cbt a.clk{color:inherit;text-decoration:underline;text-underline-offset:2px}
+.cimgs{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 4px}.cimg{border:0;padding:0;background:var(--line);border-radius:10px;overflow:hidden;cursor:pointer;width:200px;max-width:100%;aspect-ratio:4/3;display:block}.cimgs .cimg:not(:only-child){width:120px;aspect-ratio:1}.cimg img{width:100%;height:100%;object-fit:cover;display:block}.cb .anx{margin:2px 0 4px}
 .cbm{display:flex;align-items:center;gap:6px;justify-content:flex-end;font-size:10.5px;color:var(--soft);margin-top:2px}
 .cba{display:none;gap:4px}
 .cb:hover .cba,.cb:focus-within .cba,.cb.act .cba{display:inline-flex}
@@ -549,7 +552,7 @@ details[open] summary{margin-bottom:12px}
 <header class="bar">
  <div class="brand">PROAGE<span>Tarefas</span></div>
  <nav class="tabs" id="tabs"></nav>
- <div class="right"><button class="pitop" id="pitop" data-pitog aria-label="Post-its" title="Post-its" hidden></button><button class="bell" id="bell" aria-label="Caixa de entrada" data-bell hidden></button><div class="whow"><button class="who" id="who" aria-haspopup="true"></button><div id="wmenu"></div></div><button class="new" data-new>+ <span class="nl">Nova tarefa</span></button></div>
+ <div class="right"><button class="pitop" id="pitop" data-pitog aria-label="Post-its" title="Post-its" hidden></button><button class="bell" id="bell" aria-label="Caixa de entrada" data-bell hidden></button><div class="whow"><button class="who" id="who" aria-haspopup="true"></button><div id="wmenu"></div></div><div class="whow"><button class="new" data-new aria-haspopup="true">+ <span class="nl">Novo</span></button><div id="nmenu"></div></div></div>
 </header>
 <div class="wrap"><aside class="side" id="side" aria-label="Filtros"></aside><main class="page" id="main"></main></div>
 <div id="ibx"></div><div id="pil"></div><div id="pim"></div><div id="cw"></div><nav class="bnav" id="bnav" hidden></nav><div id="ovl"></div><div id="pick"></div><div id="toast"></div>
@@ -590,7 +593,7 @@ const LOCK='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="
 const DAY=864e5;
 
 /* ---------- estado ---------- */
-let aOpen=false,view='meu',when='hoje',fA='',q='',db=null,user=null,loaded=false,offline=false,editing=null,ibTab='mim',ibOpen=false,wOpen=false;
+let aOpen=false,view='meu',when='hoje',fA='',q='',db=null,user=null,loaded=false,offline=false,editing=null,ibTab='mim',ibOpen=false,wOpen=false,nOpen=false;
 let uid=null,admin=false,me=null,TB=[],MEM={},PED={},OV={},NV={},LID={},names={},subs={},lidRef=null;
 try{const v=sessionStorage.getItem('tp_view');if(v)view=v;const b=sessionStorage.getItem('tp_ib');if(b)ibTab=b}catch(e){}
 let instEvt=null;const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -609,22 +612,24 @@ const FRASES=["Hoje é um ótimo dia para fazer alguém sorrir. Começa por ti �
 const fraseDoDia=()=>{const d=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);let h=0;for(const c of String(me||''))h=(h*31+c.charCodeAt(0))%997;return FRASES[(d+h)%FRASES.length]};
 let COM=[],CL={},comOpen=false,EMC=null;
 /* anexos nas tarefas (prints, fotos, ficheiros e links) */
-const ANX_ACC='image/*,application/pdf,.doc,.docx,.xls,.xlsx,.pptx,.txt,.csv',ANXU={};
+const ANX_ACC='image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.pptx,.txt,.csv',ANXU={};
 const fmtTam=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1e3))+' KB';
-const isImg=a=>/^image\//.test(a.mime||'');
+const isImg=a=>/^image\//.test(a.mime||''),isVid=a=>/^video\//.test(a.mime||'');
 const anxOf=t=>(t.comentarios||[]).flatMap(c=>c.anexos||[]);
-function anxHtml(list,rm){if(!list||!list.length)return '';return `<div class="anx">${list.map((a,i)=>a.link?`<a class="ax" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">🔗 <span>${esc(a.nome||a.link)}</span>${rm?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</a>`:`<${a.up||rm?'span':'button type="button"'} class="ax${a.up?' up':''}"${a.path&&!rm?` data-anx="${esc(a.path)}"`:''}>${a.up?'⏳':isImg(a)?'🖼':'📄'} <span>${esc(a.nome||'ficheiro')}</span>${a.tam?`<small>${fmtTam(a.tam)}</small>`:''}${rm&&!a.up?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</${a.up||rm?'span':'button'}>`).join('')}</div>`}
+function anxHtml(list,rm){if(!list||!list.length)return '';return `<div class="anx">${list.map((a,i)=>a.link?`<a class="ax" href="${esc(a.link)}" target="_blank" rel="noopener noreferrer">🔗 <span>${esc(a.nome||a.link)}</span>${rm?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</a>`:`<${a.up||rm?'span':'button type="button"'} class="ax${a.up?' up':''}"${a.path&&!rm?` data-anx="${esc(a.path)}"`:''}>${a.up?'⏳':isImg(a)?'🖼':isVid(a)?'🎬':'📄'} <span>${esc(a.nome||'ficheiro')}</span>${a.tam?`<small>${fmtTam(a.tam)}</small>`:''}${rm&&!a.up?`<button type="button" class="x" data-anxrm="${i}" aria-label="Tirar">✕</button>`:''}</${a.up||rm?'span':'button'}>`).join('')}</div>`}
 async function anxUrl(path){const c=ANXU[path];if(c&&Date.now()-c.at<50*60e3)return c.u;const u=await AUDIO.verAnexo(path);ANXU[path]={u,at:Date.now()};return u}
+const TH=new Set();function fillThumbs(){if(!AUDIO||!AUDIO.verAnexo)return;document.querySelectorAll('img[data-th]:not([src])').forEach(im=>{const pth=im.dataset.th,c=ANXU[pth];if(c&&Date.now()-c.at<50*60e3){im.src=c.u;return}if(TH.has(pth))return;TH.add(pth);anxUrl(pth).then(u=>{TH.delete(pth);document.querySelectorAll('img[data-th]').forEach(x=>{if(x.dataset.th===pth&&!x.src)x.src=u})}).catch(()=>{TH.delete(pth)})})}
+new MutationObserver(()=>{clearTimeout(window._thT);window._thT=setTimeout(fillThumbs,60)}).observe(document.documentElement,{childList:true,subtree:true});
 async function abrirAnexo(path){if(!AUDIO||!AUDIO.verAnexo){toast('Atualiza a app para abrir anexos.');return}const w=window.open('','_blank');
  try{const u=await anxUrl(path);if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();toast(/acesso/.test(e.message)?'Não tens acesso a este anexo.':'Não foi possível abrir o anexo.')}}
 async function encolher(f){if(!/^image\/(jpeg|png|webp)$/.test(f.type)||f.size<700e3)return f;
  try{const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));return b&&b.size<f.size?new File([b],f.name.replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):f}catch(e){return f}}
-const MIMEX={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',gif:'image/gif'};
+const MIMEX={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',txt:'text/plain',csv:'text/csv',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',heic:'image/heic',heif:'image/heif',gif:'image/gif',mp4:'video/mp4',mov:'video/quicktime',webm:'video/webm','3gp':'video/3gpp'};
 async function enviarAnexo(f){if(!AUDIO||!AUDIO.anexo)throw new Error('Atualiza a app para enviar anexos.');
  let x=f;const ext=(f.name.split('.').pop()||'').toLowerCase();if(!x.type&&MIMEX[ext])x=new File([f],f.name,{type:MIMEX[ext]});
- if(!Object.values(MIMEX).includes(x.type))throw new Error('Este tipo de ficheiro não é aceite. Usa imagem, PDF, Word, Excel ou texto.');
- x=await encolher(x);if(x.size>10e6)throw new Error(`«${f.name}» tem mais de 10 MB. Para vídeos ou ficheiros grandes, junta o link da Drive.`);
+ if(!Object.values(MIMEX).includes(x.type))throw new Error('Este tipo de ficheiro não é aceite. Usa foto, vídeo, PDF, Word, Excel ou texto.');
+ x=await encolher(x);const lim=/^video\//.test(x.type)?50e6:10e6;if(x.size>lim)throw new Error(`«${f.name}» tem mais de ${lim/1e6} MB. Para ficheiros maiores, envia o link da Drive.`);
  const path=await AUDIO.anexo(x);return {path,nome:f.name.slice(0,120),mime:x.type,tam:x.size}}
 const normLink=v=>{v=String(v||'').trim();if(!v)return null;if(!/^https?:\/\//i.test(v))v='https://'+v;try{const u=new URL(v);return /^https?:$/.test(u.protocol)?u.href:null}catch(e){return null}};
 /* elogios: só para a própria pessoa */
@@ -868,6 +873,7 @@ function render(){
  $('#bell').hidden=!approved();$('#bell').innerHTML=BELL+(n?`<span class="bd">${n}</span>`:'');$('#bell').classList.toggle('on',ibOpen);
  $('#bnav').hidden=!approved();const BN=TB3.filter(x=>!x[3]);$('#bnav').style.gridTemplateColumns=`repeat(${BN.length+1},1fr)`;$('#bnav').innerHTML=BN.map(([k,l,ic,,b])=>`<button class="${view===k&&!ibOpen?'on':''}" data-v="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>${l}${b?`<span class="bd">${b}</span>`:''}</button>`).join('')+`<button class="${ibOpen?'on':''}" data-bell>${BELL}Entrada${n?`<span class="bd">${n}</span>`:''}</button>`;
  $('#ibx').innerHTML=approved()&&ibOpen?`<div class="ibov" data-bellx></div><div class="ibp">${inbox()}</div>`:'';
+ $('#nmenu').innerHTML=nOpen&&approved()?`<div class="wm nm" role="menu">${[['tarefa','☐','Tarefa','Para ti ou para alguém da equipa'],['ideia','💡','Ideia',me===JH?'Fica na Caixa de ideias':'Vai para a Jhennyfer'],...(isMgr()?[['comunicado','📣','Comunicado','Fica no topo do «O meu dia» de toda a equipa']]:[])].map(([k,i,l,d])=>`<button data-novo="${k}" role="menuitem"><span class="ni" aria-hidden="true">${i}</span><span>${l}<small>${d}</small></span></button>`).join('')}</div>`:'';
  $('#wmenu').innerHTML=wOpen&&uid?`<div class="wm" role="menu"><div class="wmh">${me?av(me,''):''}<div><b>${esc(me?per(me).n:'Sem pessoa')}</b><small>${me?esc(per(me).r):''}${isMgr()?' · Gestão':''}</small></div></div>${isMgr()?`<button data-acessos role="menuitem">Acessos da equipa</button>`:''}${('Notification' in window)&&!notifOn?'<button data-notif role="menuitem">Ligar avisos neste aparelho</button>':''}${canInstall()?'<button data-install role="menuitem">Instalar a app neste aparelho</button>':''}<button data-email role="menuitem">Avisos por email${EMC&&EMC.ativo?' · ligados':''}</button><button data-mudarsenha role="menuitem">Mudar a minha senha</button><button data-sair role="menuitem">Sair</button><p>${isMgr()?'Podes criar, passar e mudar tarefas de toda a equipa.':'Vês tudo; só mexes nas tuas tarefas.'}</p></div>`:'';
  $('#who').innerHTML=me?`${av(me,'s')}<span class="wn">${esc(per(me).n)}</span>${isMgr()?'<span class="mg">Gestão</span>':''}`:uid?'Sem pessoa':'Sem sessão';
  document.querySelector('[data-new]').hidden=!approved();$('#who').hidden=!approved();
@@ -999,7 +1005,8 @@ document.addEventListener('click',e=>{
  const ib=e.target.closest('[data-ib]');if(ib){ibTab=ib.dataset.ib;try{sessionStorage.setItem('tp_ib',ibTab)}catch(x){}render();return}
  const sn=e.target.closest('[data-seen]');if(sn){markSeen([sn.dataset.seen]);return}
  const al=e.target.closest('[data-allseen]');if(al){const L=al.dataset.allseen==='equipa'?msgsTeam():msgsMine();markSeen(L.filter(m=>!m.ped&&!seen(m.k)).map(m=>m.k));return}
- const ax=e.target.closest('[data-anx]');if(ax){e.preventDefault();abrirAnexo(ax.dataset.anx);return}
+ const ax=e.target.closest('[data-anx]');if(ax){e.preventDefault();e.stopPropagation();abrirAnexo(ax.dataset.anx);return}
+ const cp=e.target.closest('[data-clip]');if(cp){e.preventDefault();clipK=cp.dataset.clip;clipIn.click();return}
  const th=e.target.closest('[data-thx]');if(th){const t=T.find(x=>x.id===th.dataset.thx);if(t&&canEditT(t)){th.disabled=true;const c=[...(t.comentarios||[]),{p:me,t:'❤️ Obrigada!',at:Date.now(),tipo:'obrigado'}];save({...t,comentarios:c},t).then(r=>{if(r){toast('Agradecimento enviado ❤️');markSeen([th.dataset.k])}})}return}
  const md=e.target.closest('[data-mdone]');if(md){const t=T.find(x=>x.id===md.dataset.mdone);if(t){toggleDone(t);markSeen([md.dataset.k])}return}
  const op=e.target.closest('[data-open]');if(op){ibOpen=false;render();const t=T.find(x=>x.id===op.dataset.open);if(t)drawer({...t});return}
@@ -1010,12 +1017,14 @@ document.addEventListener('click',e=>{
  const fa=e.target.closest('[data-fa]');if(fa){fA=fa.dataset.fa;aOpen=false;render();return}
  if(aOpen&&!e.target.closest('.amenu')){aOpen=false;render()}
  const dn=e.target.closest('[data-done]');if(dn){e.stopPropagation();const t=T.find(x=>x.id===dn.dataset.done);if(t)toggleDone(t);return}
- if(e.target.closest('[data-new]')&&approved()){drawer({id:newId(),titulo:'',quem:me,area:per(me).a,estado:'afazer',prioridade:'normal',prazo:TODAY(),checklist:[]});return}
+ if(e.target.closest('[data-new]')&&approved()){nOpen=!nOpen;wOpen=false;ibOpen=false;render();return}
+ const nv=e.target.closest('[data-novo]');if(nv){nOpen=false;render();if(nv.dataset.novo==='tarefa')drawer({id:newId(),titulo:'',quem:me,area:per(me).a,estado:'afazer',prioridade:'normal',prazo:TODAY(),checklist:[]});else novoModal(nv.dataset.novo);return}
+ if(nOpen&&!e.target.closest('#nmenu')){nOpen=false;render()}
  const tr=e.target.closest('.t[data-id]');if(tr&&!$('#ovl').contains(tr)){const t=T.find(x=>x.id===tr.dataset.id);if(t)drawer({...t})}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const f=e.target.closest&&e.target.closest('form[data-add]');if(!f||e.target.tagName!=='INPUT')return;e.preventDefault();f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}))});
 document.addEventListener('submit',e=>{const f=e.target.closest('[data-add]');if(!f)return;e.preventDefault();const i=f.querySelector('input');if(!i.value.trim())return;quick(i.value,f.dataset.add||me,f.dataset.area||null);i.value='';setTimeout(()=>{const g=document.querySelector(`[data-add="${f.dataset.add}"][data-area="${f.dataset.area}"] input`);g&&g.focus()},0);toast('Tarefa adicionada')});
 document.addEventListener('input',e=>{if(e.target.id==='srch'){q=e.target.value;clearTimeout(window._sq);window._sq=setTimeout(render,150)}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&chatOpen&&!editing&&!ibOpen&&!wOpen){if(GRAV)recStop();chatOpen=false;try{sessionStorage.setItem('tp_cw','')}catch(x){}render();return}if(e.key==='Escape'&&(ibOpen||wOpen)){ibOpen=false;wOpen=false;render();return}if(e.key==='Escape'&&aOpen){aOpen=false;render()}if(e.key==='Escape'&&editing){editing=null;$('#ovl').innerHTML=''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nOpen){nOpen=false;render();return}if(e.key==='Escape'&&chatOpen&&!editing&&!ibOpen&&!wOpen){if(GRAV)recStop();chatOpen=false;try{sessionStorage.setItem('tp_cw','')}catch(x){}render();return}if(e.key==='Escape'&&(ibOpen||wOpen)){ibOpen=false;wOpen=false;render();return}if(e.key==='Escape'&&aOpen){aOpen=false;render()}if(e.key==='Escape'&&editing){editing=null;$('#ovl').innerHTML=''}});
 let drag=null;
 let c0=null;document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('.t[data-id]');if(t&&isMgr()){drag=t.dataset.id;c0=(t.closest('[data-drop]')||{}).dataset?.drop||null;e.dataTransfer.effectAllowed='move'}else if(t)e.preventDefault()});
 document.addEventListener('dragover',e=>{const c=e.target.closest&&e.target.closest('[data-drop]');if(c&&drag){e.preventDefault();document.querySelectorAll('.col.drop').forEach(x=>x!==c&&x.classList.remove('drop'));c.classList.add('drop')}});
@@ -1077,7 +1086,7 @@ const msgsOf=k=>(k==='grupo'?GR:String(k).startsWith('g:')?(GM[k.slice(2)]||[]):
 const unreadOf=k=>{const r=LID['dm:'+k]||0,lim=Date.now()-30*DAY;return msgsOf(k).filter(m=>m.p!==me&&m.at>r&&m.at>lim).length};
 const dmUnread=()=>approved()?convs().reduce((s,c)=>s+unreadOf(c.k),0):0;
 function markRead(k){if(!uid||!db)return;LID['dm:'+k]=Date.now();put(lidRef,{k:LID}).catch(()=>{})}
-async function sendMsg(k,t,voz,extra){t=String(t||'').trim();if((!t&&!(extra&&extra.audio))||!me)return false;const id=mid();
+async function sendMsg(k,t,voz,extra){t=String(t||'').trim();if((!t&&!(extra&&(extra.audio||extra.anexos)))||!me)return false;const id=mid();
  const gid=String(k).startsWith('g:')?k.slice(2):null;const path=k==='grupo'?`grupo/geral/m/${id}`:gid?`gm/${gid}/m/${id}`:`dm/${k}/m/${id}`;const m={p:me,t,at:Date.now(),voz:!!voz,...(extra||{})};
  if(k==='grupo')GR=[...GR,{id,...m}];else if(gid)GM[gid]=[...(GM[gid]||[]),{id,...m}];else DM[k]=[...(DM[k]||[]),{id,...m}];render();
  try{await put(path,m);return true}catch(e){toast('Não foi possível enviar. Tenta outra vez.');return false}}
@@ -1088,10 +1097,13 @@ function tipoChip(m){if(m.tipo==='tarefa'){const t=T.find(x=>x.id===m.tid),f=t&&
   return `<button type="button" class="ctip tk${f?' ok':''}" data-open="${esc(m.tid||'')}"><span aria-hidden="true">${f?'✓':'☐'}</span>${f?'Feita':'Tarefa'} para ${m.quem===me?'ti':esc(per(m.quem).n)}${m.prazo?' · '+esc(fmtD(m.prazo).toLowerCase()):''}${m.pr==='alta'?' · urgente':''}</button>`}
  if(m.tipo==='comunicado')return `<span class="ctip co"><span aria-hidden="true">📣</span>Comunicado para a equipa</span>`;
  if(m.tipo==='ideia')return `<button type="button" class="ctip id" ${isMgr()&&m.iid?`data-ide="${esc(m.iid)}"`:''}><span aria-hidden="true">💡</span>Ideia na Caixa de ideias</button>`;return ''}
+const linkify=h=>h.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"]|www\.[^\s<]+[^\s<.,;:!?)\]'"])/g,u=>`<a href="${/^www\./.test(u)?'https://'+u:u}" target="_blank" rel="noopener noreferrer" class="clk">${u}</a>`);
+function cAnx(list){if(!list||!list.length)return '';const im=list.filter(a=>isImg(a)&&a.path),ot=list.filter(a=>!(isImg(a)&&a.path));
+ return (im.length?`<div class="cimgs">${im.map(a=>`<button type="button" class="cimg" data-anx="${esc(a.path)}" aria-label="Abrir ${esc(a.nome||'foto')}"><img data-th="${esc(a.path)}" alt=""></button>`).join('')}</div>`:'')+anxHtml(ot)}
 function bubble(m,k){const mine=m.p===me,sys=m.sys,au=m.audio||m.up;
  if(sys)return `<div class="cbs">${esc(m.t)}</div>`;
  const acts=m.up||m.tipo||selMsg!==m.id?'':`<div class="c2t${mine?' me':''}"><button type="button" data-m2t="${k}|${m.id}">Tornar tarefa</button><span aria-hidden="true">·</span><button type="button" data-m2i="${k}|${m.id}">Tornar ideia</button></div>`;
- return `<div class="cb${mine?' me':''}${au?' au':''}${m.tipo?' t-'+m.tipo:''}${selMsg===m.id?' sel':''}" data-mid="${m.id}"${m.up||m.tipo?'':` data-msel="${m.id}"`}>${tipoChip(m)}${!mine&&isG(k)?`<span class="cbn" style="color:${per(m.p).c}">${esc(per(m.p).n)}</span>`:''}${au?audioHtml(m)+trHtml(m.t):`<div class="cbt">${esc(m.t).replace(/\n/g,'<br>')}</div>`}
+ return `<div class="cb${mine?' me':''}${au?' au':''}${m.tipo?' t-'+m.tipo:''}${selMsg===m.id?' sel':''}" data-mid="${m.id}"${m.up||m.tipo?'':` data-msel="${m.id}"`}>${tipoChip(m)}${!mine&&isG(k)?`<span class="cbn" style="color:${per(m.p).c}">${esc(per(m.p).n)}</span>`:''}${au?audioHtml(m)+trHtml(m.t):(m.anexos?cAnx(m.anexos):'')+(m.tauto?'':`<div class="cbt">${linkify(esc(m.t)).replace(/\n/g,'<br>')}</div>`)}
  <div class="cbm">${m.voz&&!au?'<span title="Escrito por voz">🎙</span>':''}<span>${hhmm(m.at)}</span></div></div>${acts}`}
 function thread(k){const L=[...msgsOf(k),...PEND.filter(x=>x.k===k)];let out='',d0='';for(const m of L){const d=iso(new Date(m.at));if(d!==d0){out+=`<div class="cday">${dia(m.at)}</div>`;d0=d}out+=bubble(m,k)}
  return out||`<div class="cempty">${k==='grupo'?'<b>Equipa</b>Aqui falas com a equipa toda.':grpOf(k)?'<b>Grupo criado</b>Escreve a primeira mensagem.':'<b>Conversa nova</b>Escreve ou grava a primeira mensagem.'}</div>`}
@@ -1101,7 +1113,7 @@ V.msgs=()=>{const C=convs().map(c=>{const L=msgsOf(c.k),l=L[L.length-1];return{.
  const list=`<div class="clist${cur?' hasc':''}"><div class="clh"><h1>Mensagens</h1>${'Notification' in window&&!notifOn?'<button class="btn sm" data-notif>Ligar avisos</button>':''}</div>${ord.map(c=>`<button class="ci${cur&&cur.k===c.k?' on':''}" data-chat="${c.k}">${c.g?'<span class="av" style="background:var(--gold)">E</span>':av(c.p,'')}<span class="cin"><b>${esc(c.n)}</b><small>${c.last?esc((c.last.p===me?'Tu: ':c.g?per(c.last.p).n.replace('Dra. ','')+': ':'')+firstLine(c.last.t)):esc(c.sub)}</small></span>${c.un?`<span class="cun">${c.un}</span>`:c.last?`<small class="cat">${ago(c.last.at)}</small>`:''}</button>`).join('')}</div>`;
  const th=cur?`<section class="cth"><header class="cthh"><button class="cbk" data-chat="" aria-label="Voltar">←</button>${cur.g?'<span class="av" style="background:var(--gold)">E</span>':av(cur.p,'')}<div><b>${esc(cur.n)}</b><small>${esc(cur.sub)}</small></div></header>
  <div class="cms" id="cms">${thread(cur.k)}</div>
- <form class="ccomp" data-send="${cur.k}">${micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="Escreve ou fala…" aria-label="Mensagem"></textarea><button class="csend" aria-label="Enviar">${SEND}</button></form>
+ <form class="ccomp" data-send="${cur.k}">${clipBtn(cur.k)}${micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="Escreve ou fala…" aria-label="Mensagem"></textarea><button class="csend" aria-label="Enviar">${SEND}</button></form>
  <p class="chint">Cada mensagem pode virar tarefa${isMgr()?' ou ideia':''}${matchMedia('(hover:hover)').matches?': passa o rato por cima da mensagem.':'.'}${SR?' O microfone passa a voz a texto.':''}</p></section>`:`<section class="cth cnone"><div class="cempty"><b>Escolhe uma conversa</b>Fala com cada pessoa ou com a equipa toda. Tudo fica aqui, sem WhatsApp.</div></section>`;
  return `<div class="chat">${list}${th}</div>`};
 
@@ -1128,6 +1140,20 @@ async function newCom(texto,extra){texto=String(texto||'').trim();if(!texto||!is
  try{await put('comunicados/'+id,o);return {id,...o}}catch(e){COM=COM.filter(x=>x.id!==id);render();toast('Não foi possível publicar o comunicado.');return null}}
 function emailBanner(){if(!me||EMC||!uid)return '';try{if(localStorage.getItem('tp_email_no'))return ''}catch(e){}
  return `<div class="emb"><span aria-hidden="true">📧</span><div><b>Queres receber os avisos também por email?</b><small>Junta o teu email. O login fica igual.</small></div><button class="btn pri" data-email>Juntar email</button><button class="x" data-emailno aria-label="Agora não">✕</button></div>`}
+function novoModal(tipo){const com=tipo==='comunicado';if(com&&!isMgr())return;editing={novo:tipo};
+ $('#ovl').innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-label="${com?'Novo comunicado':'Nova ideia'}" style="max-width:480px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:var(--gold)">${com?'📣 Novo comunicado':'💡 Nova ideia'}</span><button class="btn" id="nClose">Fechar</button></div>
+ <p class="note" style="margin:0">${com?'Fica afixado no topo do «O meu dia» de toda a equipa até cada pessoa carregar em «Li».':me===JH?'Fica guardada na Caixa de ideias.':'Vai para a Jhennyfer, que decide a categoria e quando se vê.'}</p>
+ <div class="fld"><label for="nT">${com?'O que a equipa precisa de saber':'Qual é a ideia'}</label><input id="nT" autocomplete="off" placeholder="${com?'Ex.: Não pedir mais Letybo nem LV.':'Ex.: Kit de boas-vindas para pacientes novas'}" style="border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:var(--card);font-weight:600;font-size:15px"></div>
+ <div class="fld"><label for="nD">Mais detalhe (opcional)</label><textarea id="nD" style="min-height:90px"></textarea></div>
+ <span class="note" id="nErr" style="color:var(--red)"></span>
+ <div class="foot"><span></span><button class="btn pri" id="nSave" type="button">${com?'Publicar para a equipa':'Guardar ideia'}</button></div></div></div>`;
+ const close=()=>{$('#ovl').innerHTML='';editing=null;render()};
+ $('#nClose').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};setTimeout(()=>{const i=$('#nT');if(i)i.focus()},50);
+ $('#nT').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#nSave').click()}};
+ $('#nSave').onclick=async()=>{const t=$('#nT').value.trim(),d=$('#nD').value.trim();if(!t){$('#nErr').textContent=com?'Escreve o comunicado.':'Escreve a ideia.';return}
+  const b=$('#nSave');b.disabled=true;const txt=[t,d].filter(Boolean).join('\n\n');
+  const r=com?await newCom(txt):await newIde(txt,me);if(!r){b.disabled=false;return}if(com)toast('Comunicado publicado para a equipa');close()}}
 function emailModal(){const c=EMC||{};$('#ovl').innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-label="Avisos por email" style="max-width:440px">
  <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:var(--gold)">Avisos por email</span><button class="btn" id="eClose">Fechar</button></div>
  <p class="note" style="margin:0">Além dos avisos no telemóvel, recebes um email quando te passam uma tarefa, te mandam mensagem, há um comunicado ou uma tarefa que pediste fica feita. O login não muda.</p>
@@ -1267,6 +1293,16 @@ function modesBar(k){if(k==='ideias')return '';const o=otherOf(k),g=grpOf(k);
  const forTxt=!isMgr()?'para ti':o?'para '+per(o).n:'';
  return `<div class="cmodes" role="radiogroup" aria-label="O que estás a enviar">${[['msg','💬','Mensagem'],['tarefa','☐','Tarefa'],['ideia','💡','Ideia'],...(isMgr()?[['comunicado','📣','Comunicado']]:[])].map(([v,i,l])=>`<button type="button" role="radio" aria-checked="${modo===v}" class="cmd${modo===v?' on':''}" data-modo="${v}"><span aria-hidden="true">${i}</span>${l}</button>`).join('')}
  ${modo==='tarefa'?(forTxt?`<span class="cfor">${esc(forTxt)}</span>`:`<label class="cfor">para <select id="k_tq" aria-label="Para quem é a tarefa">${pool.map(id=>`<option value="${id}">${id===me?'mim':esc(per(id).n)}</option>`).join('')}</select></label>`):''}</div>`}
+const CLIP='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 01-7.1-7.1l8.6-8.6a3.3 3.3 0 014.7 4.7l-8.6 8.6a1.7 1.7 0 01-2.4-2.4l7.9-7.9"/></svg>';
+const clipBtn=k=>`<button type="button" class="mic" data-clip="${esc(k)}" aria-label="Enviar foto, vídeo ou ficheiro" title="Foto, vídeo ou ficheiro">${CLIP}</button>`;
+let CUP=0;async function enviarNaConversa(k,files){if(!files.length)return;const ta=$('#k_chat'),cap=ta?ta.value.trim():'';if(ta)ta.value='';
+ CUP++;toast(files.length>1?`A enviar ${files.length} ficheiros…`:'A enviar…');const out=[];
+ for(const f of files){try{out.push(await enviarAnexo(f))}catch(e){toast(e.message||'Não foi possível enviar.')}}
+ CUP--;if(!out.length){if(ta&&cap)ta.value=cap;return}
+ const v=out.every(isImg)?(out.length>1?`📷 ${out.length} fotos`:'📷 Foto'):out.every(isVid)?(out.length>1?`🎬 ${out.length} vídeos`:'🎬 Vídeo'):(out.length>1?`📎 ${out.length} ficheiros`:'📎 '+out[0].nome);
+ await sendMsg(k,cap||v,false,cap?{anexos:out}:{anexos:out,tauto:1});setTimeout(()=>{const c=$('#cms');if(c)c.scrollTop=c.scrollHeight},80)}
+let clipK=null;const clipIn=document.createElement('input');clipIn.type='file';clipIn.multiple=true;clipIn.accept=ANX_ACC;clipIn.hidden=true;document.body.appendChild(clipIn);
+clipIn.addEventListener('change',()=>{const fs=[...(clipIn.files||[])];clipIn.value='';if(clipK)enviarNaConversa(clipK,fs)});
 const modeHint=k=>k==='ideias'?'Vai para a Jhennyfer, que decide quando se vê. Não entra como urgência.':modo==='tarefa'?'Cria a tarefa e envia-a nesta conversa. Escreve hoje, amanhã ou 25/11 no fim para o prazo; ! marca como urgente.':modo==='ideia'?'Vai para a Caixa de ideias e fica também nesta conversa.':modo==='comunicado'?'Fica afixado no topo do «O meu dia» de toda a equipa até cada pessoa carregar em «Li».':'Toca numa mensagem para a tornar tarefa ou ideia.';
 const modePh=k=>k==='ideias'?'Escreve ou grava a tua ideia…':modo==='tarefa'?'O que é preciso fazer?':modo==='ideia'?'Qual é a ideia?':modo==='comunicado'?'O que a equipa precisa de saber?':'Escreve uma mensagem…';
 let peekT=null;const BOOT=Date.now();
@@ -1287,7 +1323,7 @@ function chatW(){const dmU=dmUnread();
   const gi=g&&gInfo?`<div class="ginfo"><div class="gmem">${(g.membros||[]).map(id=>`<span class="gm">${av(id,'s')}${esc(id===me?'Tu':per(id).n)}</span>`).join('')}</div><div class="gact"><button class="btn sm" data-cnew="ga">+ Adicionar pessoas</button><button class="btn sm w" data-gsair>Sair do grupo</button></div></div>`:'';
   body=`<header class="cwh"><button class="cbk" data-chat="" aria-label="Voltar às conversas">←</button>${avOf(cur)}<div class="cwhn"${g?' data-ginfo role="button" tabindex="0" style="cursor:pointer"':''}><b>${esc(cur.n)}</b><small>${esc(cur.sub)}${g?' · '+(gInfo?'fechar':'ver'):''}</small></div><button class="cwx" data-cwt aria-label="Fechar">✕</button></header>${gi}
   <div class="cms" id="cms">${isI?ideThread():thread(cur.k)}</div>
-  ${rec?'':modesBar(cur.k)}<form class="ccomp m-${isI?'ideia':modo}" data-send="${cur.k}">${rec?recBar():`${canRec()?`<button type="button" class="mic" data-rec="${cur.k}" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">${MIC}</button>`:micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="${modePh(cur.k)}" aria-label="${isI?'Ideia':'Mensagem'}"></textarea><button class="csend" aria-label="Enviar">${SEND}</button>`}</form>
+  ${rec?'':modesBar(cur.k)}<form class="ccomp m-${isI?'ideia':modo}" data-send="${cur.k}">${rec?recBar():`${!isI&&modo==='msg'?clipBtn(cur.k):''}${canRec()?`<button type="button" class="mic" data-rec="${cur.k}" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">${MIC}</button>`:micBtn('k_chat')}<textarea id="k_chat" rows="1" placeholder="${modePh(cur.k)}" aria-label="${isI?'Ideia':'Mensagem'}"></textarea><button class="csend" aria-label="Enviar">${SEND}</button>`}</form>
   <p class="chint">${modeHint(cur.k)}</p>`}
  const an=cwAnim;cwAnim=false;return pk+`<section class="cwp${an?' anim':''}" role="dialog" aria-label="Conversas">${body}</section>`+fab}
 async function sendTyped(k,v,voz,extra){const md=k==='ideias'?'ideia0':modo;v=String(v||'').trim();
