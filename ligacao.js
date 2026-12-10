@@ -45,7 +45,7 @@ const audio={async enviar(blob){const r=await fetch(FA+'?acao=enviar',{method:'P
  async url(path){const r=await fetch(FA+'?acao=ouvir',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok,path})});
   let j={};try{j=await r.json()}catch(e){}if(!j.url)throw new Error(j.erro||'indisponível');return j.url},
  async anexo(file){const r=await fetch(FA+'?acao=anexo',{method:'POST',headers:{'x-token':tok,'Content-Type':file.type||'application/octet-stream'},body:file});
-  let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.path)throw new Error(j.erro==='formato'?'Este tipo de ficheiro não é aceite.':j.erro==='grande demais'?'O ficheiro tem mais de 10 MB.':'Não foi possível enviar o anexo.');return j.path},
+  let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.path)throw new Error(j.erro==='formato'?'Este tipo de ficheiro não é aceite.':j.erro==='grande demais'?'O ficheiro é grande demais (fotos e ficheiros até 10 MB, vídeos até 50 MB).':'Não foi possível enviar o anexo.');return j.path},
  async verAnexo(path){const r=await fetch(FA+'?acao=ver_anexo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok,path})});
   let j={};try{j=await r.json()}catch(e){}if(!j.url)throw new Error(j.erro||'indisponível');return j.url}};
 window.claude={use:async n=>{await sessao;return n==='db'?db:n==='user'?user:n==='push'?push:n==='audio'?audio:null}};
