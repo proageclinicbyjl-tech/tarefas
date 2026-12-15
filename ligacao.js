@@ -19,7 +19,13 @@ async function pull(){if(busy||!tok)return;busy=true;try{const r=await rpc('docs
  if(r&&r.erro==='sessao'){busy=false;return fim()}if(r&&r.erro==='trocar'){busy=false;return location.reload()}DOCS=new Map(((r&&r.docs)||[]).map(d=>[d.path,d.data]));fails=0;first=true;emit()}
  catch(e){if(++fails===3)subs.forEach(s=>s.err&&s.err(e))}busy=false}
 setInterval(()=>{if(EU&&!document.hidden)pull()},5000);
-document.addEventListener('visibilitychange',()=>{if(EU&&!document.hidden)pull()});
+document.addEventListener('visibilitychange',()=>{if(EU&&!document.hidden){pull();pres()}});
+/* ---------- quem está online (a app avisa a cada 30 s enquanto está aberta e à vista) ---------- */
+let PRS={v:{},off:0},pbusy=false;
+async function pres(){if(pbusy||!tok||!EU||document.hidden)return;pbusy=true;try{const r=await rpc('presenca',{p_token:tok});
+ if(r&&r.vistos){PRS={v:r.vistos,off:Date.now()-r.agora};document.dispatchEvent(new Event('presenca'))}}catch(e){}pbusy=false}
+setInterval(pres,30000);
+const presenca={get:()=>({v:{...PRS.v},off:PRS.off})};
 async function write(path,data){DOCS.set(path,clone(data));emit();const r=await rpc('doc_gravar',{p_token:tok,p_path:path,p_data:data});if(r&&r.erro){pull();throw new Error(r.erro)}}
 async function remove(path){DOCS.delete(path);emit();const r=await rpc('doc_apagar',{p_token:tok,p_path:path});if(r&&r.erro){pull();throw new Error(r.erro)}}
 function sub(kind,key,cb,err){const s={kind,key,cb,err,last:undefined};subs.push(s);if(first)setTimeout(emit,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}}
@@ -48,7 +54,7 @@ const audio={async enviar(blob){const r=await fetch(FA+'?acao=enviar',{method:'P
   let j={};try{j=await r.json()}catch(e){}if(!r.ok||!j.path)throw new Error(j.erro==='formato'?'Este tipo de ficheiro não é aceite.':j.erro==='grande demais'?'O ficheiro é grande demais (fotos e ficheiros até 10 MB, vídeos até 50 MB).':'Não foi possível enviar o anexo.');return j.path},
  async verAnexo(path){const r=await fetch(FA+'?acao=ver_anexo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:tok,path})});
   let j={};try{j=await r.json()}catch(e){}if(!j.url)throw new Error(j.erro||'indisponível');return j.url}};
-window.claude={use:async n=>{await sessao;return n==='db'?db:n==='user'?user:n==='push'?push:n==='audio'?audio:null}};
+window.claude={use:async n=>{await sessao;return n==='db'?db:n==='user'?user:n==='push'?push:n==='audio'?audio:n==='presenca'?presenca:null}};
 
 /* ---------- sair ---------- */
 async function fim(){if(tok)await pushSair();try{if(tok)await rpc('sair',{p_token:tok})}catch(e){}try{localStorage.removeItem(LS)}catch(e){}location.reload()}
@@ -151,7 +157,7 @@ document.addEventListener('submit',async e=>{if(!L||!L.contains(e.target))return
   tok=r.token;try{localStorage.setItem(LS,tok)}catch(e){}await iniciar()}catch(err){bz=false;msg='Sem ligação. Tenta outra vez.';draw()}},true);
 async function iniciar(){const r=await rpc('eu',{p_token:tok});if(!r){try{localStorage.removeItem(LS)}catch(e){}tok=null;return abrir()}
  if(r.trocar){NOME=r.nome||NOME;stage='trocar';msg='';draw();return}
- EU=r;await pull();if(L){L.remove();L=null}ok()}
+ EU=r;await pull();if(L){L.remove();L=null}ok();pres()}
 
 /* ---------- mudar a própria senha ---------- */
 let MS=null,msMsg='',msOk=false;
