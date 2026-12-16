@@ -566,7 +566,7 @@ details[open] summary{margin-bottom:12px}
 @media (max-width:760px){.pi{width:150px}}
 .av[data-pres]{position:relative}.av[data-on]::after{content:"";position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#2fa84f;box-shadow:0 0 0 2px var(--card)}
 .presl{display:flex;align-items:center;gap:6px;padding:6px 14px 8px;font-size:12px;color:var(--mut,#7a6f66)}.presl:empty{display:none}.pdot{width:8px;height:8px;border-radius:50%;background:#2fa84f;flex:none}
-.cps{font-weight:400;font-size:11.5px;color:var(--soft);margin-left:6px;white-space:nowrap}.cps[data-on]{color:#2fa84f;font-weight:600}
+.cps{font-weight:400;font-size:11.5px;color:var(--soft);margin-left:6px;white-space:nowrap}.cps[data-on]{color:#2fa84f;font-weight:600}.cps[data-presr]{font-size:12px}
 </style>
 </head><body>
 
@@ -609,7 +609,7 @@ function presPaint(){
  document.querySelectorAll('[data-pres]').forEach(e=>{const id=e.dataset.pres,i=presInfo(id),on=!!(i&&i.on);if(on!==e.hasAttribute('data-on')){on?e.setAttribute('data-on',''):e.removeAttribute('data-on')}
   const tt=i?per(id).n+(on?' · online agora':' · esteve online '+presAgo(i.ago)):'';if(e.title!==tt)e.title=tt});
  document.querySelectorAll('[data-prest]').forEach(e=>{const i=presInfo(e.dataset.prest),tx=i?(i.on?' · online agora':' · esteve online '+presAgo(i.ago)):'';if(e.textContent!==tx)e.textContent=tx});
- document.querySelectorAll('[data-presr]').forEach(e=>{const i=presInfo(e.dataset.presr),on=!!(i&&i.on),tx=i?(on?'● online':'visto '+presAgo(i.ago)):'';if(e.textContent!==tx)e.textContent=tx;if(on!==e.hasAttribute('data-on')){on?e.setAttribute('data-on',''):e.removeAttribute('data-on')}});
+ document.querySelectorAll('[data-presr]').forEach(e=>{const i=presInfo(e.dataset.presr),on=!!(i&&i.on),tx=on?'●':'';if(e.textContent!==tx)e.textContent=tx;if(on!==e.hasAttribute('data-on')){on?e.setAttribute('data-on',''):e.removeAttribute('data-on')}});
  document.querySelectorAll('[data-presg]').forEach(e=>{const n=e.dataset.presg.split(',').filter(x=>x&&x!==me&&(presInfo(x)||{}).on).length,tx=n?'● '+n+' online':'';if(e.textContent!==tx)e.textContent=tx;if(!!n!==e.hasAttribute('data-on')){n?e.setAttribute('data-on',''):e.removeAttribute('data-on')}});
  document.querySelectorAll('[data-presl]').forEach(e=>{const on=P.filter(p=>p.id!==me&&(presInfo(p.id)||{}).on),h=on.length?'<span class="pdot"></span>Online agora: '+on.map(p=>esc(/^Dra?\. /.test(p.n)?p.n.split(' ').slice(0,2).join(' '):p.n.split(' ')[0])).join(', '):'';if(e.innerHTML!==h)e.innerHTML=h})}
 let presQ=0;new MutationObserver(()=>{if(!presQ)presQ=requestAnimationFrame(()=>{presQ=0;try{presPaint()}catch(e){}})}).observe(document.documentElement,{childList:true,subtree:true});
