@@ -5,8 +5,13 @@
 const U='https://hbwzqerhmoitjcgpntwh.supabase.co',K='sb_publishable_CMKn_KuypX1iPhkYLR0goA_aEFrJAD-',LS='tarefas_proage_sessao';
 let tok=null;try{tok=localStorage.getItem(LS)}catch(e){}
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function rpc(fn,args){const r=await fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify(args||{})});
- if(!r.ok)throw new Error('Sem ligação ('+r.status+')');const t=await r.text();return t?JSON.parse(t):null}
+async function rpc(fn,args,tries){const body=JSON.stringify(args||{});let last;
+ for(let i=0;i<(tries||1);i++){if(i)await new Promise(r=>setTimeout(r,[0,1200,3000,6000][i]||6000));
+  try{const r=await fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body,keepalive:body.length<60000});
+   if(r.status>=500||r.status===429){last=new Error('Sem ligação ('+r.status+')');continue}
+   if(!r.ok)throw new Error('Sem ligação ('+r.status+')');const t=await r.text();return t?JSON.parse(t):null}
+  catch(e){last=e;if(/\(4\d\d\)/.test(e.message)&&!/429/.test(e.message))throw e}}
+ throw last||new Error('Sem ligação')}
 let EU=null,DOCS=new Map(),first=false,ok;const sessao=new Promise(r=>ok=r);
 const subs=[],clone=x=>x==null?x:JSON.parse(JSON.stringify(x));
 function colDocs(col){if(col==='membros')return EU.membros.map(id=>({id,data:{p:id}}));if(col==='pedidos')return[];
@@ -15,8 +20,12 @@ function snap(s){if(s.kind==='col'){const ds=colDocs(s.key);return{_k:JSON.strin
  const d=DOCS.get(s.key);return{_k:JSON.stringify(d||null),id:s.key.split('/').pop(),exists:!!d,data:()=>clone(d)}}
 function emit(){for(const s of subs.slice()){const n=snap(s);if(n._k!==s.last){s.last=n._k;try{s.cb(n)}catch(e){console.error(e)}}}}
 let fails=0,busy=false;
-async function pull(){if(busy||!tok)return;busy=true;try{const r=await rpc('docs_todos',{p_token:tok});
- if(r&&r.erro==='sessao'){busy=false;return fim()}if(r&&r.erro==='trocar'){busy=false;return location.reload()}DOCS=new Map(((r&&r.docs)||[]).map(d=>[d.path,d.data]));fails=0;first=true;emit()}
+async function pull(){if(busy||!tok)return;busy=true;const t0=Date.now();try{const r=await rpc('docs_todos',{p_token:tok});
+ if(r&&r.erro==='sessao'){busy=false;return fim()}if(r&&r.erro==='trocar'){busy=false;return location.reload()}DOCS=new Map(((r&&r.docs)||[]).map(d=>[d.path,d.data]));
+ /* o que ainda está a gravar, ou acabou de gravar depois de este pedido sair, não pode ser apagado do ecrã pela cópia do servidor */
+ for(const [p,e] of PEND){if(e.del)DOCS.delete(p);else DOCS.set(p,clone(e.d))}
+ for(const [p,e] of DONE){if(e.t>=t0){if(e.del)DOCS.delete(p);else DOCS.set(p,clone(e.d))}else if(Date.now()-e.t>60000)DONE.delete(p)}
+ fails=0;first=true;emit()}
  catch(e){if(++fails===3)subs.forEach(s=>s.err&&s.err(e))}busy=false}
 setInterval(()=>{if(EU&&!document.hidden)pull()},5000);
 document.addEventListener('visibilitychange',()=>{if(EU&&!document.hidden){pull();pres()}});
@@ -26,8 +35,26 @@ async function pres(){if(pbusy||!tok||!EU||document.hidden)return;pbusy=true;try
  if(r&&r.vistos){PRS={v:r.vistos,off:Date.now()-r.agora};document.dispatchEvent(new Event('presenca'))}}catch(e){}pbusy=false}
 setInterval(pres,30000);
 const presenca={get:()=>({v:{...PRS.v},off:PRS.off})};
-async function write(path,data){DOCS.set(path,clone(data));emit();const r=await rpc('doc_gravar',{p_token:tok,p_path:path,p_data:data});if(r&&r.erro){pull();throw new Error(r.erro)}}
-async function remove(path){DOCS.delete(path);emit();const r=await rpc('doc_apagar',{p_token:tok,p_path:path});if(r&&r.erro){pull();throw new Error(r.erro)}}
+/* gravações: ficam numa fila (também guardada no aparelho) até o servidor confirmar; se a rede falhar, tenta outra vez */
+const PEND=new Map(),DONE=new Map(),LQ='tarefas_proage_fila';
+function fila(){try{localStorage.setItem(LQ,JSON.stringify([...PEND].map(([p,e])=>({p,d:e.d,del:!!e.del,em:e.em,u:EU&&EU.id}))))}catch(e){}estado()}
+async function enviar(path,e){const r=e.del?await rpc('doc_apagar',{p_token:tok,p_path:path},4):await rpc('doc_gravar',{p_token:tok,p_path:path,p_data:e.d},4);
+ if(PEND.get(path)===e){PEND.delete(path);DONE.set(path,{...e,t:Date.now()})}fila();if(r&&r.erro){DONE.delete(path);pull();throw new Error(r.erro)}}
+async function grava(path,e){PEND.set(path,e);fila();if(e.del)DOCS.delete(path);else DOCS.set(path,clone(e.d));emit();
+ try{await enviar(path,e)}catch(err){if(/sem permissão|caminho/.test(err.message)){if(PEND.get(path)===e)PEND.delete(path);fila()}else{falhou=true;estado()}throw err}}
+const write=(path,data)=>grava(path,{d:clone(data),em:Date.now()});
+const remove=path=>grava(path,{del:true,em:Date.now()});
+async function repetir(){if(!tok||!PEND.size)return;falhou=false;for(const [p,e] of [...PEND]){try{await enviar(p,e)}catch(err){if(/sem permissão|caminho/.test(err.message)){PEND.delete(p);fila()}else{falhou=true;break}}}estado()}
+function recuperar(){let L=[];try{L=JSON.parse(localStorage.getItem(LQ)||'[]')}catch(e){}
+ for(const x of L){if(x.u===EU.id&&Date.now()-(x.em||0)<6*3600e3&&!PEND.has(x.p))PEND.set(x.p,{d:x.d,del:x.del,em:x.em})}fila()}
+setInterval(()=>{if(EU&&PEND.size&&!document.hidden)repetir()},15000);
+addEventListener('online',()=>{if(EU)repetir()});
+/* aviso pequeno: «A guardar…» / «Sem rede: vai tentar outra vez» */
+let falhou=false,PL=null;
+function estado(){if(!document.body)return;if(!PL){PL=document.createElement('div');PL.id='gfila';PL.setAttribute('role','status');PL.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 70px);z-index:300;background:#2a2420;color:#fbf7f1;font:600 13px Inter,system-ui,sans-serif;padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none;cursor:pointer';PL.onclick=()=>repetir();document.body.appendChild(PL)}
+ const n=PEND.size;if(!n){PL.style.display='none';return}const velho=[...PEND.values()].some(e=>Date.now()-e.em>2500);
+ if(!falhou&&!velho){PL.style.display='none';setTimeout(estado,2600);return}
+ PL.textContent=falhou?`Sem rede: ${n} alteraç${n>1?'ões':'ão'} por guardar · toca para tentar`:'A guardar…';PL.style.background=falhou?'#b23b2e':'#2a2420';PL.style.display='block'}
 function sub(kind,key,cb,err){const s={kind,key,cb,err,last:undefined};subs.push(s);if(first)setTimeout(emit,0);return()=>{const i=subs.indexOf(s);if(i>=0)subs.splice(i,1)}}
 const db={collection:c=>({onSnapshot:(cb,err)=>sub('col',c,cb,err)}),
  doc:p=>({onSnapshot:(cb,err)=>sub('doc',p,cb,err),set:d=>write(p,d),delete:()=>remove(p),get:async()=>snap({kind:'doc',key:p})})};
@@ -57,7 +84,7 @@ const audio={async enviar(blob){const r=await fetch(FA+'?acao=enviar',{method:'P
 window.claude={use:async n=>{await sessao;return n==='db'?db:n==='user'?user:n==='push'?push:n==='audio'?audio:n==='presenca'?presenca:null}};
 
 /* ---------- sair ---------- */
-async function fim(){if(tok)await pushSair();try{if(tok)await rpc('sair',{p_token:tok})}catch(e){}try{localStorage.removeItem(LS)}catch(e){}location.reload()}
+async function fim(pergunta){if(pergunta&&PEND.size&&!confirm('Há alterações que ainda não foram guardadas. Sair mesmo assim?'))return;if(pergunta)try{localStorage.removeItem(LQ)}catch(e){}if(tok)await pushSair();try{if(tok)await rpc('sair',{p_token:tok})}catch(e){}try{localStorage.removeItem(LS)}catch(e){}location.reload()}
 
 /* ---------- ecrã de entrada ---------- */
 const css=`#lg{position:fixed;inset:0;z-index:200;background:#fbf7f1;display:grid;grid-template-columns:minmax(320px,42%) 1fr;overflow:auto;color:#2a2420;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
@@ -157,7 +184,7 @@ document.addEventListener('submit',async e=>{if(!L||!L.contains(e.target))return
   tok=r.token;try{localStorage.setItem(LS,tok)}catch(e){}await iniciar()}catch(err){bz=false;msg='Sem ligação. Tenta outra vez.';draw()}},true);
 async function iniciar(){const r=await rpc('eu',{p_token:tok});if(!r){try{localStorage.removeItem(LS)}catch(e){}tok=null;return abrir()}
  if(r.trocar){NOME=r.nome||NOME;stage='trocar';msg='';draw();return}
- EU=r;await pull();if(L){L.remove();L=null}ok();pres()}
+ EU=r;recuperar();await pull();if(L){L.remove();L=null}ok();pres();repetir()}
 
 /* ---------- mudar a própria senha ---------- */
 let MS=null,msMsg='',msOk=false;
@@ -188,7 +215,7 @@ async function acessos(){if(!AC){AC=document.createElement('div');AC.id='ac';doc
   return `<div class="r"><div class="rn"><b>${esc(x.nome)}${x.gestao?' · gestão':''}</b>${lg}<small>${esc(est)}</small></div><div class="ra">${b1}${b2}</div>
   ${nova?`<div class="sp"><span>Senha provisória de ${esc(x.nome)}</span><code id="spv">${esc(NOVA.senha)}</code><button data-spcopy>Copiar</button><small>Envia-lha por mensagem. Só aparece agora: se fechares, gera outra.</small></div>`:''}</div>`}).join('')}</div>`}
 document.addEventListener('click',async e=>{
- if(e.target.closest('[data-sair]')){e.preventDefault();e.stopPropagation();fim();return}
+ if(e.target.closest('[data-sair]')){e.preventDefault();e.stopPropagation();fim(true);return}
  if(e.target.closest('[data-acessos]')){e.preventDefault();e.stopPropagation();arm=null;NOVA=null;LOGED=null;acMsg='';acessos();return}
  if(e.target.closest('[data-mudarsenha]')){e.preventDefault();e.stopPropagation();msMsg='';msOk=false;mudarSenha();return}
  if(MS&&MS.contains(e.target)){if(e.target.closest('[data-msx]')||e.target===MS){MS.remove();MS=null}return}
