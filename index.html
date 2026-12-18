@@ -583,6 +583,10 @@ details[open] summary{margin-bottom:12px}
 .cied{border:0;background:none;color:var(--gold);font-weight:700;font-size:12px;cursor:pointer;padding:0 6px;text-decoration:underline}
 .idapp{margin:8px 0 4px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-weight:600;font-size:13px;cursor:pointer;color:var(--ink)}.idapp.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 @media (max-width:760px){.crb{min-height:34px;padding:5px 12px;font-size:13px}}
+.qchip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px;padding:9px 12px;border-radius:12px;background:rgba(176,141,87,.14);color:var(--ink);font-weight:600;font-size:13.5px}
+.qchip button{border:0;background:var(--ink);color:var(--paper);border-radius:999px;padding:6px 12px;font-weight:700;font-size:12.5px;cursor:pointer}
+@media (max-width:760px){.dica{display:none}}
+@media (max-width:420px){.bar{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));gap:8px}.brand{font-size:17px;letter-spacing:2px;min-width:0;overflow:hidden;text-overflow:ellipsis}.brand span{display:none}.bar .right{gap:6px}}
 </style>
 </head><body>
 
@@ -727,7 +731,9 @@ const forToday=t=>open(t)&&t.prazo&&t.prazo<=TODAY();
 const sortT=(a,b)=>(late(b)-late(a))||((a.prioridade==='alta'?0:1)-(b.prioridade==='alta'?0:1))||String(a.prazo||'9').localeCompare(String(b.prazo||'9'))||(a.criado||0)-(b.criado||0);
 const doneToday=t=>t.estado==='feito'&&t.feito_em&&iso(new Date(t.feito_em))===TODAY();
 const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-function pick(arr){return pick0(arr).filter(t=>!q||norm(t.titulo+' '+(t.notas||'')+' '+quemNomes(t)).includes(norm(q)))}
+const normS=x=>norm(x).replace(/([a-z])\1+/g,'$1'); // procura tolerante: «Jhenyfer» encontra «Jhennyfer»
+const qPessoas=()=>{const k=normS(q).trim();if(k.length<2)return [];return P.filter(p=>normS(p.n.replace(/^Dra?\. /,'')).split(/\s+/).some(w=>w.startsWith(k))||normS(p.n).startsWith(k))};
+function pick(arr){return pick0(arr).filter(t=>!q||normS(t.titulo+' '+(t.notas||'')+' '+quemNomes(t)).includes(normS(q)))}
 function pick0(arr){if(when==='atrasadas')return arr.filter(late);if(when==='espera')return arr.filter(t=>t.estado==='espera');if(when==='hoje')return arr.filter(t=>forToday(t)||doneToday(t)||(open(t)&&!t.prazo&&(t.prioridade==='alta'||(t.criado&&iso(new Date(t.criado))===TODAY()))));if(when==='semana')return arr.filter(t=>open(t)&&t.prazo&&t.prazo<=endWeek());if(when==='tudo')return arr.filter(open);return arr.filter(t=>t.estado==='feito'&&t.feito_em&&Date.now()-t.feito_em<14*DAY)}
 
 /* ---------- gravar ---------- */
@@ -894,14 +900,15 @@ function column(key,title,sub,head,arr,addFor,showWho,addArea){
  ${body}${canAdd?`<form class="add" data-add="${addFor}" data-area="${addArea||''}"><span>+</span><input placeholder="Adicionar tarefa" aria-label="Adicionar tarefa" enterkeyhint="send"></form>`:''}</section>`}
 const TIT={hoje:'O dia da equipa',semana:'A semana da equipa',tudo:'Tudo o que está por fazer',atrasadas:'Atrasadas',espera:'Parado à espera de alguém',feitas:'O que ficou feito'};
 const fbar=()=>`<div class="fbar"><label class="srch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="srch" type="search" placeholder="Procurar tarefa ou pessoa…" value="${esc(q)}" aria-label="Procurar"></label><div class="adrop"><button class="ach${fA?' on':''}" id="aBtn" aria-haspopup="true" aria-expanded="${aOpen}">${fA?`<i class="dot" style="background:${area(fA).c}"></i>${area(fA).n}`:'Todas as áreas'}<span class="car">▾</span></button>${aOpen?`<div class="amenu" role="menu"><button role="menuitem" data-fa="" class="${!fA?'on':''}">Todas as áreas</button>${A.map(a=>`<button role="menuitem" data-fa="${a.id}" class="${fA===a.id?'on':''}"><i class="dot" style="background:${a.c}"></i>${a.n}</button>`).join('')}</div>`:''}</div>${isMgr()?'':'<span class="rob">'+LOCK+' Vês tudo; só mexes nas tuas</span>'}</div>`;
+const qchip=qp=>q?`<div class="qchip">${qp&&qp.length?`A ver só ${esc(qp.map(p=>p.n).join(', '))}`:`A procurar «${esc(q)}»`}<button type="button" data-qclr>✕ Limpar</button></div>`:'';
 const banner=()=>offline?'<div class="banner">Sem ligação à base partilhada: estás só a ver, nada fica gravado.</div>':!loaded?'<div class="banner">A carregar as tarefas da equipa…</div>':'';
 
 /* ---------- vistas ---------- */
 const V={
-equipa(){const all=pick(T);const lt=T.filter(late).length;
- const order=[...P].sort((a,b)=>(a.id===me?-1:b.id===me?1:0)||((a.x||0)-(b.x||0)));
- return `<div class="head"><div><h1>${TIT[when]}</h1><p class="sub">${all.filter(open).length} tarefas${lt?` · <b style="color:var(--red)">${lt} atrasadas</b>`:''}${isMgr()?' · arrasta um cartão para outra pessoa para lhe passar a tarefa':''}</p></div>
- </div>${fbar()}${banner()}
+equipa(){const qp=qPessoas(),all=qp.length?pick0(T):pick(T);const lt=T.filter(late).length;
+ const order=[...P].filter(p=>!qp.length||qp.some(x=>x.id===p.id)).sort((a,b)=>(a.id===me?-1:b.id===me?1:0)||((a.x||0)-(b.x||0)));
+ return `<div class="head"><div><h1>${TIT[when]}</h1><p class="sub">${all.filter(open).length} tarefas${lt?` · <b style="color:var(--red)">${lt} atrasadas</b>`:''}${isMgr()?'<span class="dica"> · arrasta um cartão para outra pessoa para lhe passar a tarefa</span>':''}</p></div>
+ </div>${fbar()}${qchip(qp)}${banner()}
  <div class="cols">${order.map(p=>{const arr=all.filter(t=>has(t,p.id)&&(!fA||t.area===fA)).sort(sortT);return column(p.id,p.n+(p.id===me?' (tu)':''),p.r+(p.x?' · externa':''),av(p.id),arr,p.id,false)}).join('')}</div>`},
 meu(){const p=per(me),h=new Date().getHours(),base=T.filter(t=>has(t,me)),mine=pick(base).sort(sortT);
  const lt=mine.filter(late),rest=mine.filter(t=>open(t)&&!late(t)),dn=mine.filter(t=>!open(t));
@@ -1115,7 +1122,7 @@ document.addEventListener('click',e=>{
  const md=e.target.closest('[data-mdone]');if(md){const t=T.find(x=>x.id===md.dataset.mdone);if(t){toggleDone(t);markSeen([md.dataset.k])}return}
  const op=e.target.closest('[data-open]');if(op){ibOpen=false;render();const t=T.find(x=>x.id===op.dataset.open);if(t)drawer({...t});return}
  const se=e.target.closest('[data-see]');if(se){ibOpen=false;view='equipa';when='tudo';q=per(se.dataset.see).n;render();scrollTo({top:0});return}
- const v=e.target.closest('[data-v]');if(v){ibOpen=false;view=v.dataset.v;try{sessionStorage.setItem('tp_view',view)}catch(x){}render();scrollTo({top:0});return}
+ const v=e.target.closest('[data-v]');if(v){ibOpen=false;if(view!==v.dataset.v)q='';view=v.dataset.v;try{sessionStorage.setItem('tp_view',view)}catch(x){}render();scrollTo({top:0});return}
  if(e.target.closest('[data-apg]')){apgModal();return}
  const w=e.target.closest('[data-when]');if(w){when=w.dataset.when;render();return}
  if(e.target.closest('#aBtn')){aOpen=!aOpen;render();return}
@@ -1127,6 +1134,7 @@ document.addEventListener('click',e=>{
   drawer({id:newId(),titulo:pq.titulo||'',quem:me,area:per(me).a,estado:'afazer',prioridade:pq.pr||'normal',prazo:pq.prazo===undefined?TODAY():pq.prazo,checklist:[],_pick:1});return}
  const nv=e.target.closest('[data-novo]');if(nv){nOpen=false;render();if(nv.dataset.novo==='tarefa')drawer({id:newId(),titulo:'',quem:me,area:per(me).a,estado:'afazer',prioridade:'normal',prazo:TODAY(),checklist:[]});else novoModal(nv.dataset.novo);return}
  if(nOpen&&!e.target.closest('#nmenu')){nOpen=false;render()}
+ if(e.target.closest('[data-qclr]')){q='';render();return}
  const crb=e.target.closest('[data-cr]');if(crb){e.preventDefault();crToggle(crb.dataset.cr);return}
  if(e.target.closest('[data-idapp]')){ideApp=!ideApp;render();return}
  const tr=e.target.closest('.t[data-id]');if(tr&&!$('#ovl').contains(tr)){const t=T.find(x=>x.id===tr.dataset.id);if(t)drawer({...t})}});
