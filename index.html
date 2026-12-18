@@ -723,7 +723,6 @@ const crFmt=(ms,live)=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.
 function crBtn(t){if(!crOn(t))return '';const run=!!(t.cr&&t.cr.ini),ms=crMs(t);if(!open(t))return ms?`<span class="crd" title="Tempo que levou">⏱ ${crFmt(ms)}</span>`:'';
  return `<button type="button" class="crb${run?' on':''}" data-cr="${t.id}" aria-label="${run?'Parar o cronómetro':'Começar o cronómetro'}">${run?'⏸':'▶'} <span data-crl="${t.id}">${run||ms?crFmt(ms,run):'Cronómetro'}</span></button>`}
 async function crToggle(id){const t=T.find(x=>x.id===id);if(!t)return;const now=Date.now();
- const other=T.find(x=>x.id!==id&&x.cr&&x.cr.ini&&crOn(x));if(other)await save({...other,cr:{s:(other.cr.s||0)+now-other.cr.ini,ini:null}},other); // só um a contar de cada vez
  const c=t.cr||{};const n=c.ini?{s:(c.s||0)+now-c.ini,ini:null}:{s:c.s||0,ini:now};
  if(!c.ini&&t.estado==='afazer')await save({...t,cr:n,estado:'curso'},t);else await save({...t,cr:n},t);const nt=T.find(x=>x.id===id);if(nt)document.querySelectorAll(`#ovl [data-cr="${id}"]`).forEach(b=>b.outerHTML=crBtn(nt))}
 setInterval(()=>{document.querySelectorAll('[data-crl]').forEach(el=>{const t=T.find(x=>x.id===el.dataset.crl);if(t&&t.cr&&t.cr.ini)el.textContent=crFmt(crMs(t),true)})},1000);
@@ -893,8 +892,10 @@ function card(t,showWho,row){const cl=t.checklist||[],cd=cl.filter(c=>c.f).lengt
 function column(key,title,sub,head,arr,addFor,showWho,addArea){
  const lt=arr.filter(late),rest=arr.filter(t=>!late(t)&&open(t)),dn=arr.filter(t=>!open(t));
  let body='';
- if(lt.length)body+=`<div class="grp r">Atrasadas</div>`+lt.map(t=>card(t,showWho)).join('');
- if(rest.length)body+=(lt.length?`<div class="grp">${when==='hoje'?'Hoje':'Pendentes'}</div>`:'')+rest.map(t=>card(t,showWho)).join('');
+ const hojePrimeiro=view==='equipa'&&qPessoas().length; // com uma pessoa escolhida, o dia de hoje aparece antes das atrasadas
+ const gL=()=>lt.length?`<div class="grp r">Atrasadas</div>`+lt.map(t=>card(t,showWho)).join(''):'';
+ const gR=()=>rest.length?((lt.length||hojePrimeiro)?`<div class="grp">${when==='hoje'?'Hoje':'Pendentes'}</div>`:'')+rest.map(t=>card(t,showWho)).join(''):'';
+ body+=hojePrimeiro?gR()+gL():gL()+gR();
  if(dn.length)body+=`<div class="grp">Feitas</div>`+dn.map(t=>card(t,showWho)).join('');
  if(!arr.length)body=`<div class="empty">${{feitas:'Nada feito nas últimas 2 semanas.',hoje:'Nada para hoje.',atrasadas:'Nada atrasado.',espera:'Nada parado.'}[when]||'Nada pendente.'}</div>`;
  const canAdd=when!=='feitas'&&approved()&&(isMgr()||addFor===me);
