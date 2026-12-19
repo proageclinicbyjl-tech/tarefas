@@ -477,6 +477,8 @@ details[open] summary{margin-bottom:12px}
 .cwf .btn:disabled{opacity:.45;cursor:not-allowed}
 .cwnone{color:var(--soft);font-size:13px;padding:18px 14px;margin:0}
 .cwtip{margin:18px 14px;padding:12px 14px;border-radius:12px;background:var(--colbg);color:var(--soft);font-size:13px;text-align:center}
+.cwren{flex:none;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--soft);font-size:16px;cursor:pointer}.cwren:hover{background:var(--paper);color:var(--ink)}
+.cren{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper);flex:none}.cren input{flex:1 1 160px;min-width:0;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card,#fff)}.cren small{flex-basis:100%;color:var(--soft);font-size:11.5px}
 .ginfo{padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;gap:10px;flex:none}
 .gmem{display:flex;flex-wrap:wrap;gap:6px}.gm{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 2px}
 .gact{display:flex;gap:6px;flex-wrap:wrap}.btn.w{color:var(--red);border-color:rgba(214,69,58,.4)}
@@ -1164,7 +1166,7 @@ function toast(msg,undo){clearTimeout(window._tt);$('#toast').innerHTML=`<div cl
 
 /* ===================== Ideias, Mensagens, voz e post-its (27/11/2026) ===================== */
 const JH='jhennyfer'; // quem faz a triagem das ideias
-let CSQ='',REPLY=null,RX={},rxSubs={},comSel=null,selMsg=null,cwAnim=false,piNew=null,GRP=[],GM={},gmSubs={},modo='msg',cNew=null,gSel=new Set(),gInfo=false,piMenu=false,IDE=[],DM={},GR=[],PI=[],ideTab='novas',chatK=null,afterSave=null,dragging=false,dmSubs={},vozIds=new Set(),notifOn=false,chatOpen=false,peek=null,GRAV=null,AUDIO=null;
+let CSQ='',REPLY=null,RX={},rxSubs={},comSel=null,selMsg=null,cwAnim=false,piNew=null,GRP=[],GM={},gmSubs={},modo='msg',cNew=null,gSel=new Set(),gInfo=false,renK=null,ALC={},piMenu=false,IDE=[],DM={},GR=[],PI=[],ideTab='novas',chatK=null,afterSave=null,dragging=false,dmSubs={},vozIds=new Set(),notifOn=false,chatOpen=false,peek=null,GRAV=null,AUDIO=null;
 try{const c=sessionStorage.getItem('tp_chat');if(c)chatK=c;chatOpen=sessionStorage.getItem('tp_cw')==='1';const it=sessionStorage.getItem('tp_ide');if(it)ideTab=it}catch(e){}
 try{notifOn=('Notification' in window)&&Notification.permission==='granted'}catch(e){}
 try{const u=new URLSearchParams(location.search),a=u.get('abrir');if(a&&/^(meu|msgs|ideias|equipa)$/.test(a)){view=a;const c=u.get('c');if(c)chatK=c;history.replaceState(null,'',location.pathname)}}catch(e){}
@@ -1213,7 +1215,7 @@ async function askNotif(){if(!('Notification' in window)){toast(isIOS&&!isStanda
  toast(fechado?'Avisos ligados neste aparelho, mesmo com a app fechada.':'Avisos ligados neste aparelho, enquanto as Tarefas estiverem abertas.');render()}
 
 /* ---------- mensagens ---------- */
-const convs=()=>[...(naEq()?[{k:'grupo',n:'Equipa',sub:eqNomes(),g:1}]:[]),...myGroups().map(g=>({k:'g:'+g.id,gid:g.id,n:g.nome||'Grupo',sub:gMembers(g),g:2})),...P.filter(p=>p.id!==me).map(p=>({k:pairK(me,p.id),p:p.id,n:p.n,sub:p.r}))];
+const convs=()=>[...(naEq()?[{k:'grupo',n:'Equipa',sub:eqNomes(),g:1}]:[]),...myGroups().map(g=>({k:'g:'+g.id,gid:g.id,n:g.nome||'Grupo',sub:gMembers(g),g:2})),...P.filter(p=>p.id!==me).map(p=>{const k=pairK(me,p.id);return {k,p:p.id,n:ALC[k]||p.n,sub:ALC[k]?p.n+' · '+p.r:p.r}})].map(c=>c.k==='grupo'&&ALC.grupo?{...c,n:ALC.grupo}:c);
 const msgsOf=k=>(k==='grupo'?GR:String(k).startsWith('g:')?(GM[k.slice(2)]||[]):(DM[k]||[]));
 const unreadOf=k=>{const r=LID['dm:'+k]||0,lim=Date.now()-30*DAY;return msgsOf(k).filter(m=>m.p!==me&&m.at>r&&m.at>lim).length};
 const dmUnread=()=>approved()?convs().reduce((s,c)=>s+unreadOf(c.k),0):0;
@@ -1551,7 +1553,7 @@ function chatW(){const dmU=dmUnread();
  <button class="cwnf" data-cnew="p">${NEWC}<span>Nova conversa</span></button>`;
  else{const isI=cur.k==='ideias',rec=GRAV&&GRAV.k===cur.k,g=grpOf(cur.k);
   const gi=g&&gInfo?`<div class="ginfo"><div class="gmem">${(g.membros||[]).map(id=>`<span class="gm">${av(id,'s')}${esc(id===me?'Tu':per(id).n)}</span>`).join('')}</div><div class="gact"><button class="btn sm" data-cnew="ga">+ Adicionar pessoas</button><button class="btn sm w" data-gsair>Sair do grupo</button></div></div>`:'';
-  body=`<header class="cwh"><button class="cbk" data-chat="" aria-label="Voltar às conversas">←</button>${avOf(cur)}<div class="cwhn"${g?' data-ginfo role="button" tabindex="0" style="cursor:pointer"':''}><b>${esc(cur.n)}</b><small>${esc(cur.sub)}${!g&&cur.p?`<span data-prest="${esc(cur.p)}"></span>`:''}${g?' · '+(gInfo?'fechar':'ver'):''}</small></div><button class="cwx" data-cwt aria-label="Fechar">✕</button></header>${gi}
+  body=`<header class="cwh"><button class="cbk" data-chat="" aria-label="Voltar às conversas">←</button>${avOf(cur)}<div class="cwhn"${g?' data-ginfo role="button" tabindex="0" style="cursor:pointer"':''}><b>${esc(cur.n)}</b><small>${esc(cur.sub)}${!g&&cur.p?`<span data-prest="${esc(cur.p)}"></span>`:''}${g?' · '+(gInfo?'fechar':'ver'):''}</small></div>${isI?'':`<button class="cwren" data-cren="${esc(cur.k)}" aria-label="Mudar o nome da conversa" title="Mudar o nome">✎</button>`}<button class="cwx" data-cwt aria-label="Fechar">✕</button></header>${renK===cur.k?renBar(cur,g):''}${gi}
   <div class="cms" id="cms">${isI?ideThread():thread(cur.k)}</div>
   ${rec?'':modesBar(cur.k)}${rec||isI?'':replyBar(cur.k)+stgBar(cur.k)}<form class="ccomp m-${isI?'ideia':modo}" data-send="${cur.k}">${rec?recBar():`${!isI&&modo==='msg'?clipBtn(cur.k):''}${canRec()?`<button type="button" class="mic" data-rec="${cur.k}" aria-label="Gravar mensagem de voz" title="Gravar mensagem de voz">${MIC}</button>`:micBtn('k_chat')}${emoBtn(isI)}<textarea id="k_chat" rows="1" placeholder="${modePh(cur.k)}" aria-label="${isI?'Ideia':'Mensagem'}"></textarea><button class="csend" aria-label="Enviar">${SEND}</button>`}</form>
   <p class="chint">${modeHint(cur.k)}</p>`}
@@ -1567,6 +1569,14 @@ async function sendTyped(k,v,voz,extra){const md=k==='ideias'?'ideia0':modo;v=St
  if(md==='comunicado'){const c=await newCom(v);if(!c)return false;modo='msg';toast('Comunicado publicado para a equipa');return sendMsg(k,v,voz,{...(extra||{}),tipo:'comunicado',cid:c.id})}
  if(md==='ideia'){const i=await newIde(v||'Ideia por áudio',me,voz,extra&&extra.audio?{audio:extra.audio,dur:extra.dur}:null);if(!i)return false;modo='msg';return sendMsg(k,v,voz,{...(extra||{}),tipo:'ideia',iid:i.id})}
  return sendMsg(k,v,voz,extra)}
+function renBar(cur,g){const al=!g&&ALC[cur.k];const orig=g?'':(cur.k==='grupo'?'Equipa':per(cur.p).n);
+ return `<form class="cren" data-crensub="${esc(cur.k)}"><input id="k_ren" maxlength="40" value="${esc(cur.n)}" aria-label="Novo nome" placeholder="${g?'Nome do grupo':'Nome que tu vês'}" autocomplete="off"><button class="btn sm">Guardar</button>${al?'<button type="button" class="btn sm w" data-crenrst>Repor</button>':''}<button type="button" class="btn sm w" data-crenx>Cancelar</button><small>${g?'Todos no grupo vão ver o novo nome.':'Só tu vês este nome. O original é «'+esc(orig)+'».'}</small></form>`}
+async function salvarAlc(){try{await put(`data/users/${uid}/apelidos`,{k:ALC,at:Date.now()})}catch(e){toast('Não foi possível guardar o nome.')}}
+async function mudarNome(k,v){v=(v||'').trim().slice(0,40);const g=grpOf(k);
+ if(g){if(!v){toast('Escreve um nome para o grupo.');return}if(v===g.nome){renK=null;render();return}const ant=g.nome||'Grupo';const o={...g};delete o.id;o.nome=v;
+  try{await put('grupos/'+g.id,o)}catch(e){toast('Não foi possível mudar o nome do grupo.');return}
+  Object.assign(g,o);renK=null;render();sendMsg(k,`${per(me).n} mudou o nome do grupo de «${ant}» para «${v}»`,false,{sys:true});toast('Nome do grupo mudado');return}
+ const orig=k==='grupo'?'Equipa':per(otherOf(k)).n;if(!v||v===orig)delete ALC[k];else ALC[k]=v;renK=null;render();await salvarAlc();toast(ALC[k]?'Nome mudado (só tu vês)':'Nome original reposto')}
 async function criarGrupo(){const ga=cNew==='ga';const mem=[...gSel];if(!mem.length)return;
  if(ga){const g=grpOf(chatK);if(!g)return;const o={...g};delete o.id;o.membros=[...new Set([...(g.membros||[]),...mem])];
   try{await put('grupos/'+g.id,o);Object.assign(g,o)}catch(e){toast('Não foi possível adicionar.');return}
@@ -1589,6 +1599,9 @@ document.addEventListener('click',e=>{
  const gs=e.target.closest('[data-gsel]');if(gs){const id=gs.dataset.gsel;if(gSel.has(id))gSel.delete(id);else gSel.add(id);render();return}
  if(e.target.closest('[data-gcriar]')){criarGrupo();return}
  if(e.target.closest('[data-ginfo]')){gInfo=!gInfo;render();return}
+ const crn=e.target.closest('[data-cren]');if(crn){renK=renK===crn.dataset.cren?null:crn.dataset.cren;render();if(renK)setTimeout(()=>{const i=$('#k_ren');if(i){i.focus();i.select()}},30);return}
+ if(e.target.closest('[data-crenx]')){renK=null;render();return}
+ if(e.target.closest('[data-crenrst]')){const k=renK;if(k){delete ALC[k];renK=null;render();salvarAlc();toast('Nome original reposto')}return}
  if(e.target.closest('[data-gsair]')){const b=e.target.closest('[data-gsair]');if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tocar outra vez para sair';return}sairGrupo();return}
  const ms=e.target.closest('[data-msel]');if(ms&&!e.target.closest('button,a,[data-play]')){selMsg=selMsg===ms.dataset.msel?null:ms.dataset.msel;render();return}
  if(selMsg&&!e.target.closest('.c2t')&&e.target.closest('.cms')){selMsg=null;render()}
@@ -1687,6 +1700,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-install]')){e.p
  if(e.target.closest('[data-insclose]')||e.target.id==='ovI'){$('#ovl').innerHTML=''}});
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('submit',async e=>{
+ const fr=e.target.closest('[data-crensub]');if(fr){e.preventDefault();const i=$('#k_ren');mudarNome(fr.dataset.crensub,i?i.value:'');return}
  const f=e.target.closest('[data-send]');if(f){e.preventDefault();const t=$('#k_chat');
   if(STG.k===f.dataset.send&&STG.f.length&&f.dataset.send!=='ideias'){const fs=STG.f.map(x=>x.f),cap=t?t.value:'';if(t)t.value='';vozIds.delete('k_chat');stopMic();stgClear();render();enviarNaConversa(f.dataset.send,fs,cap);return}
   if(!t||!t.value.trim())return;const v=t.value,voz=vozIds.has('k_chat');vozIds.delete('k_chat');stopMic();t.value='';
@@ -1726,7 +1740,7 @@ let timer=0;
  db.collection('cl').onSnapshot(s=>{CL={};s.docs.forEach(d=>CL[d.id]=d.data());later()},()=>{});
  db.collection('grupos').onSnapshot(s=>{GRP=s.docs.map(d=>({id:d.id,...d.data()}));watchGroups();later()},()=>{});
  watchRx('grupo');db.collection('grupo/geral/m').onSnapshot(s=>{const old=GR;GR=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);const nw=GR.filter(m=>m.p!==me&&m.at>lastSeenAt&&!old.some(o=>o.id===m.id));if(nw.length)notify(nw.map(m=>({titulo:'Equipa · '+per(m.p).n,corpo:m.t||'🎙 Mensagem de voz',tag:'grupo',k:'grupo'})));const np=GR.filter(m=>m.p!==me&&m.at>BOOT&&!old.some(o=>o.id===m.id));if(np.length)showPeek('grupo',np[np.length-1]);later()},()=>{});
- if(uid)db.collection(`data/users/${uid}`).onSnapshot(s=>{if(dragging)return;const ed=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pit;const em=s.docs.find(d=>d.id==='conta_email');EMC=em?em.data():null;PI=s.docs.filter(d=>d.id.startsWith('pi_')).map(d=>{const v={id:d.id,...d.data()};if(ed===d.id){const cur=PI.find(x=>x.id===d.id);if(cur)v.t=cur.t}return v});later()},()=>{});
+ if(uid)db.collection(`data/users/${uid}`).onSnapshot(s=>{if(dragging)return;const ed=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.pit;const em=s.docs.find(d=>d.id==='conta_email');EMC=em?em.data():null;const ap=s.docs.find(d=>d.id==='apelidos');ALC=(ap&&ap.data().k)||{};PI=s.docs.filter(d=>d.id.startsWith('pi_')).map(d=>{const v={id:d.id,...d.data()};if(ed===d.id){const cur=PI.find(x=>x.id===d.id);if(cur)v.t=cur.t}return v});later()},()=>{});
  if(uid){lidRef=`data/users/${uid}/lidos`;db.doc(lidRef).onSnapshot(d=>{const v=d&&d.exists?d.data():null;LID=(v&&v.k)||{};later()},()=>{})}
 })();
 })();
