@@ -531,6 +531,24 @@ details[open] summary{margin-bottom:12px}
  .cwp .ccomp textarea{font-size:16px}.cwp .cb{max-width:88%}}
 /* ideias */
 .idv{max-width:1100px;margin:0 auto}
+.mdv .idh{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.mdv .idh a{color:var(--gold);font-weight:600}
+.mdtop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.mdtop input{flex:1;min-width:200px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;font-size:14px}
+.mdgrid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:14px;align-items:start}
+.mdl{display:flex;flex-direction:column;gap:8px}
+.mdc{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:11px 13px;color:var(--ink)}
+.mdc b{display:block;font-size:14px}.mdc small{display:block;color:var(--soft);font-size:12.5px;margin-top:2px}
+.mdc .mdt{display:inline-block;margin-top:6px;font-size:11px;color:var(--gold);font-weight:600}
+.mdc.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.mdr{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.mddh{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.mddh h2{font-family:var(--serif);font-size:22px;margin:2px 0}
+.mdas{margin-top:10px;font-size:13.5px}.mdas .lab{display:block}
+.mdtx{white-space:pre-wrap;font-family:inherit;font-size:14.5px;line-height:1.55;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;color:var(--ink)}
+.mdtx mark{background:var(--amberbg,#f6e7c8);color:inherit;border-radius:4px;padding:0 2px}
+.mdb{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:760px){.mdgrid{grid-template-columns:1fr}.mdr{position:static}}
+
 .idh{margin:6px 0 14px}.idh h1{font-size:30px}
 .icap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:16px;box-shadow:0 1px 2px rgba(42,36,32,.04)}
 .icap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(176,141,87,.15)}
@@ -620,7 +638,7 @@ const MGR=['joana','eduarda','mariana','jhennyfer'];
 const A=[{id:'negocio',n:'Negócio',c:'#2a2420'},{id:'comercial',n:'Comercial',c:'#b0563f'},{id:'marketing',n:'Marketing',c:'#3f6b8f'},{id:'operacional',n:'Operacional',c:'#4f7a5c'},{id:'pessoas',n:'Pessoas',c:'#a86e8f'}];
 const PROC=['Leads: chamadas e mensagens','Marcação e confirmação no Zappy','Chegada: RGPD, ficha e fotografias','Consulta e checkout','Pacientes: mensagens e seguimento','Vouchers','Proage Academy: pedidos de formação','Médicas: entrada e saída','Funcionárias: entrada e primeiros dias','Fecho do dia e do mês','Comissões das médicas','Marketing: conteúdo e links de WhatsApp','Licenças e obrigações legais','Horários: fecho do mês das médicas','O teu dia: abertura, durante o dia e fecho','Stock e encomendas','Esterilização do material','Raio-X portátil','Filtros do AC'];
 const ST={afazer:'Por fazer',curso:'A fazer agora',espera:'À espera de alguém',feito:'Feito'};
-const REC={'':'Não repete',diaria:'Todos os dias úteis',semanal:'Todas as semanas',mensal:'Todos os meses'};
+const REC={'':'Não repete',diaria:'Todos os dias úteis',semanal:'Todas as semanas',mensal:'Todos os meses',anual:'Todos os anos'};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const per=id=>P.find(p=>p.id===id)||{id,n:'Sem pessoa',c:'#999',r:'',a:'operacional'};
@@ -719,8 +737,9 @@ function build(){
 const canEditT=t=>isMgr()||(approved()&&(has(t,me)||(t._src==='nv'&&t._uid===uid)));
 const mineNv=t=>t&&t._src==='nv'&&t._uid===uid; // tarefa que esta pessoa criou no seu espaço
 const respOf=t=>t.resp||t.pedido_por||null;
-/* cronómetro: só nas tarefas da Jhennyfer, só ela vê e usa */
-const crOn=t=>me===JH&&has(t,JH),crMs=t=>{const c=t.cr||{};return (c.s||0)+(c.ini?Date.now()-c.ini:0)};
+/* cronómetro: nas tarefas da Jhennyfer, da Brenda e da Flávia; cada uma só vê e usa o seu */
+const CRON=['jhennyfer','brenda','flavia'];
+const crOn=t=>CRON.includes(me)&&has(t,me),crMs=t=>{const c=t.cr||{};return (c.s||0)+(c.ini?Date.now()-c.ini:0)};
 const crFmt=(ms,live)=>{const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return live?(h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x)):(h?h+' h '+pad(m):m?m+' min':s+' s')};
 function crBtn(t){if(!crOn(t))return '';const run=!!(t.cr&&t.cr.ini),ms=crMs(t);if(!open(t))return ms?`<span class="crd" title="Tempo que levou">⏱ ${crFmt(ms)}</span>`:'';
  return `<button type="button" class="crb${run?' on':''}" data-cr="${t.id}" aria-label="${run?'Parar o cronómetro':'Começar o cronómetro'}">${run?'⏸':'▶'} <span data-crl="${t.id}">${run||ms?crFmt(ms,run):'Cronómetro'}</span></button>`}
@@ -790,7 +809,8 @@ function apgModal(){const dt=x=>new Date(x).toLocaleString('pt-PT',{day:'numeric
 function nextDate(t){const b=t.prazo&&t.prazo>TODAY()?t.prazo:TODAY();
  if(t.recorrencia==='diaria'){let d=addD(b,1);if(new Date(d+'T12:00').getDay()===0)d=addD(d,1);return d}
  if(t.recorrencia==='semanal'){let d=addD(t.prazo||b,7);while(d<=TODAY())d=addD(d,7);return d}
- if(t.recorrencia==='mensal'){const d=new Date((t.prazo||b)+'T12:00');d.setMonth(d.getMonth()+1);return iso(d)}return null}
+ if(t.recorrencia==='mensal'){const d=new Date((t.prazo||b)+'T12:00');d.setMonth(d.getMonth()+1);return iso(d)}
+ if(t.recorrencia==='anual'){const d=new Date((t.prazo||b)+'T12:00');d.setFullYear(d.getFullYear()+1);return iso(d)}return null}
 const nextOf=t=>{const n={...t,id:newId(),estado:'afazer',prazo:nextDate(t),feito_em:null,feito_por:null,criado:Date.now(),comentarios:[],checklist:(t.checklist||[]).map(c=>({...c,f:false})),estado_at:null,ck_at:null,repete_de:t.repete_de||t.id};
  if(!isMgr()){n._src='nv';n._uid=uid}return n};
 async function toggleDone(t){
@@ -968,7 +988,7 @@ function render(){
  if(view==='msgs'){view='meu';chatOpen=true}
  if((view==='ideias'&&!isMgr())||!V[view])view='meu';
  const dmU=dmUnread(),ideN=isMgr()?IDE.filter(i=>ideIn(i,'novas')).length:0;
- const TB3=[['meu','O meu dia','<path d="M4 12l5 5L20 6"/>'],['equipa','Equipa','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.2.1 3.8 1.5 4.4 4.4"/>'],['areas','Por área','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',1],...(isMgr()?[['ideias','Ideias','<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',0,ideN]]:[])];
+ const TB3=[['meu','O meu dia','<path d="M4 12l5 5L20 6"/>'],['equipa','Equipa','<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.2.1 3.8 1.5 4.4 4.4"/>'],['modelos','Textos','<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'],['areas','Por área','<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',1],...(isMgr()?[['ideias','Ideias','<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/>',0,ideN]]:[])];
  $('#tabs').innerHTML=approved()?TB3.map(([k,l,,,b])=>`<button class="${view===k?'on':''}" data-v="${k}">${l}${b?`<span class="bd">${b}</span>`:''}</button>`).join(''):'';
  const BELL='<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9a6 6 0 0112 0c0 5 2 6.5 2 6.5H4S6 14 6 9"/><path d="M10 19a2 2 0 004 0"/></svg>';
  $('#bell').hidden=!approved();$('#bell').innerHTML=BELL+(n?`<span class="bd">${n}</span>`:'');$('#bell').classList.toggle('on',ibOpen);
@@ -983,7 +1003,7 @@ function render(){
  const KV={};document.querySelectorAll('[id^="k_"]').forEach(x=>KV[x.id]=x.value);const kf=a&&a.id&&a.id.startsWith('k_')?{id:a.id,s:a.selectionStart,e:a.selectionEnd}:null;
  const cm0=$('#cms'),cmBottom=!cm0||cm0.scrollHeight-cm0.scrollTop-cm0.clientHeight<60,cmTop=cm0?cm0.scrollTop:0,cmK=cm0?chatK:null;
  if(!approved()){ $('#cw').innerHTML='';$('#pil').innerHTML='';$('#pim').innerHTML='';$('#pitop').hidden=true;$('#side').innerHTML='';$('#side').hidden=true;wr.classList.add('solo');$('#main').innerHTML=loaded?gate():banner();return}
- const solo=view==='ideias';wr.classList.toggle('solo',solo);$('#side').hidden=solo;if(!solo)side();$('#main').innerHTML=V[view]();
+ const solo=view==='ideias'||view==='modelos';wr.classList.toggle('solo',solo);$('#side').hidden=solo;if(!solo)side();$('#main').innerHTML=V[view]();
  $('#cw').innerHTML=me?chatW():'';piRender();document.documentElement.classList.toggle('cwfull',chatOpen&&!!me);
  for(const id in KV){const x=document.getElementById(id);if(x&&!id.startsWith('k_pi_')&&KV[id]&&!x.value)x.value=KV[id]}
  if(kf){const x=document.getElementById(kf.id);if(x){x.focus();try{x.setSelectionRange(kf.s,kf.e)}catch(e){}}}
@@ -1325,6 +1345,50 @@ function ideCard(i){const back=ideBack(i),a=i.cat?icat(i.cat):null;
  return `<button class="ic2${back?' back':''}" data-ide="${i.id}"><span class="ict">${esc(i.titulo||'(sem título)')}</span>
  <span class="icm">${av(i.de,'s')}<span>${esc(per(i.de).n)} · ${ago(i.criado)}</span>${i.voz?'<span title="Gravada por voz">🎙</span>':''}</span>
  <span class="ictags">${back?'<span class="tg tb">Voltou para ver hoje</span>':''}${a?`<span class="tg"><i class="dot" style="background:${a.c}"></i>${a.n}</span>`:''}${i.urg?`<span class="tg u-${i.urg}">Urgência ${URG[i.urg].toLowerCase()}</span>`:''}${i.quando&&!back?`<span class="tg">${i.estado==='rever'?'Rever':'Ver'} ${fmtD(i.quando).toLowerCase()}</span>`:''}${parasOf(i).length?`<span class="tg">${parasOf(i).map(x=>av(x,'s')).join('')}${esc(parasOf(i).map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', '))}</span>`:''}${(i.msgs||[]).length?`<span class="tg">💬 ${(i.msgs||[]).length}</span>`:''}</span></button>`}
+
+/* ---------- Central de mensagens: textos prontos que não estão no CRM ---------- */
+let MOD=[],modCat='',modSel=null,modQ='';
+const MCAT=['Cobranças','Proage Academy','Produtos','Fornecedores','Equipa'];
+const CRM_URL='https://crm.proageclinic.pt';
+const modList=()=>MOD.filter(m=>(!modCat||m.c===modCat)&&(!modQ||norm(m.n+' '+(m.q||'')+' '+m.t).includes(norm(modQ)))).sort((a,b)=>(MCAT.indexOf(a.c)-MCAT.indexOf(b.c))||((a.o||0)-(b.o||0))||String(a.n).localeCompare(b.n));
+const modCard=m=>`<button type="button" class="mdc${modSel===m.id?' on':''}" data-mod="${esc(m.id)}"><b>${esc(m.n)}</b><small>${esc(m.q||'')}</small><span class="mdt">${esc(m.c)}${m.canal?' · '+esc(m.canal):''}</span></button>`;
+const modHi=t=>esc(t).replace(/\{([^}]+)\}/g,'<mark>{$1}</mark>');
+function modBody(){const m=MOD.find(x=>x.id===modSel);if(!m)return `<div class="zero"><b>Escolhe uma mensagem</b>O texto aparece aqui, pronto a copiar.</div>`;
+ return `<div class="mdd"><div class="mddh"><div><span class="lab" style="color:var(--gold)">${esc(m.c)}${m.canal?' · '+esc(m.canal):''}</span><h2>${esc(m.n)}</h2>${m.q?`<p class="sub">${esc(m.q)}</p>`:''}</div>${isMgr()?`<button class="btn" data-modedit="${esc(m.id)}">Editar</button>`:''}</div>
+ ${m.as?`<div class="mdas"><span class="lab">Assunto</span>${esc(m.as)}</div>`:''}
+ <pre class="mdtx">${modHi(m.t)}</pre>
+ <div class="mdb"><button class="btn pri" data-modcopy="${esc(m.id)}">Copiar texto</button>${m.as?`<button class="btn" data-modcopyas="${esc(m.id)}">Copiar assunto</button>`:''}</div>
+ <p class="note">Troca o que está entre chavetas antes de enviar, por exemplo {nome}.${m.no?' '+esc(m.no):''}</p></div>`}
+V.modelos=()=>{const L=modList();if(modSel&&!MOD.some(m=>m.id===modSel))modSel=null;
+ return `<div class="idv mdv"><header class="idh"><div><h1>Central de mensagens</h1><p class="sub">Textos prontos que não estão no CRM. Para pacientes (confirmações, sinal, follow-up, aniversário…) usa as mensagens do <a href="${CRM_URL}" target="_blank" rel="noopener">CRM</a>.</p></div>${isMgr()?'<button class="btn pri" data-modnew>+ Nova mensagem</button>':''}</header>
+ <div class="mdtop"><input id="k_modq" type="search" placeholder="Procurar mensagem…" value="${esc(modQ)}" autocomplete="off"><div class="seg">${[['','Todas'],...MCAT.map(c=>[c,c])].map(([k,l])=>`<button class="${modCat===k?'on':''}" data-modcat="${esc(k)}">${esc(l)}</button>`).join('')}</div></div>
+ <div class="mdgrid"><div class="mdl" id="mdl">${L.map(modCard).join('')||'<div class="zero"><b>Nada encontrado</b></div>'}</div><div class="mdr" id="mdr">${modBody()}</div></div></div>`};
+function modEditor(id){if(!isMgr())return;const m0=id?MOD.find(x=>x.id===id):null;const m=m0?{...m0}:{id:'m'+Date.now().toString(36),n:'',c:modCat||MCAT[0],q:'',t:'',canal:'WhatsApp',as:'',no:''};editing={mod:1};
+ $('#ovl').innerHTML=`<div class="ov" id="ov"><div class="drawer" role="dialog" aria-label="Mensagem" style="max-width:620px">
+ <div style="display:flex;justify-content:space-between;align-items:center"><span class="lab" style="color:var(--gold)">${m0?'Editar mensagem':'Nova mensagem'}</span><button class="btn" id="mdX">Fechar</button></div>
+ <div class="fld"><label for="mN">Nome</label><input id="mN" value="${esc(m.n)}" maxlength="120"></div>
+ <div class="fld"><label for="mC">Categoria</label><select id="mC">${MCAT.map(c=>`<option${c===m.c?' selected':''}>${esc(c)}</option>`).join('')}</select></div>
+ <div class="fld"><label for="mK">Canal</label><select id="mK">${['WhatsApp','Email','WhatsApp ou email','Interno'].map(c=>`<option${c===m.canal?' selected':''}>${c}</option>`).join('')}</select></div>
+ <div class="fld"><label for="mQ">Quando usar</label><input id="mQ" value="${esc(m.q||'')}" maxlength="200"></div>
+ <div class="fld"><label for="mA">Assunto <small class="labh">só para email</small></label><input id="mA" value="${esc(m.as||'')}" maxlength="200"></div>
+ <div class="fld"><label for="mT">Texto <small class="labh">usa {nome}, {valor}, {data}… para o que muda</small></label><textarea id="mT" rows="12">${esc(m.t)}</textarea></div>
+ <div class="fld"><label for="mO">Nota para a equipa <small class="labh">opcional</small></label><input id="mO" value="${esc(m.no||'')}" maxlength="300"></div>
+ <div class="foot" style="display:flex;gap:8px;justify-content:space-between">${m0?'<button class="btn" id="mdDel">Apagar</button>':'<span></span>'}<button class="btn pri" id="mdOk">Guardar</button></div></div></div>`;
+ const close=()=>{editing=null;$('#ovl').innerHTML='';render()};$('#mdX').onclick=close;$('#ov').onclick=e=>{if(e.target.id==='ov')close()};
+ $('#mdOk').onclick=async()=>{const g=i=>document.getElementById(i).value.trim();const o={n:g('mN'),c:$('#mC').value,canal:$('#mK').value,q:g('mQ'),as:g('mA'),t:document.getElementById('mT').value.trim(),no:g('mO'),o:m.o||0,at:Date.now(),por:me};
+  if(!o.n||!o.t){toast('Falta o nome ou o texto.');return}
+  try{await put('modelos/'+m.id,o);const i=MOD.findIndex(x=>x.id===m.id);if(i<0)MOD.push({id:m.id,...o});else MOD[i]={id:m.id,...o};modSel=m.id;close();toast('Mensagem guardada')}catch(e){toast('Não foi possível guardar.')}};
+ if($('#mdDel'))$('#mdDel').onclick=async()=>{const b=$('#mdDel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Confirmar apagar';return}
+  try{await put('modelos/'+m.id,{...clean(m0),apagado:{por:me,em:Date.now()}});MOD=MOD.filter(x=>x.id!==m.id);modSel=null;close();toast('Mensagem apagada')}catch(e){toast('Não foi possível apagar.')}}}
+async function modCopy(txt){try{await navigator.clipboard.writeText(txt);toast('Copiado')}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Copiado')}catch(x){toast('Não foi possível copiar')}ta.remove()}}
+document.addEventListener('click',e=>{if(view!=='modelos')return;
+ const c=e.target.closest('[data-modcat]');if(c){modCat=c.dataset.modcat;render();return}
+ const m=e.target.closest('[data-mod]');if(m){modSel=m.dataset.mod;document.querySelectorAll('.mdc').forEach(x=>x.classList.toggle('on',x.dataset.mod===modSel));$('#mdr').innerHTML=modBody();if(matchMedia('(max-width:760px)').matches)$('#mdr').scrollIntoView({behavior:'smooth',block:'start'});return}
+ const cp=e.target.closest('[data-modcopy]');if(cp){const x=MOD.find(y=>y.id===cp.dataset.modcopy);if(x)modCopy(x.t);return}
+ const ca=e.target.closest('[data-modcopyas]');if(ca){const x=MOD.find(y=>y.id===ca.dataset.modcopyas);if(x)modCopy(x.as);return}
+ const ed=e.target.closest('[data-modedit]');if(ed){modEditor(ed.dataset.modedit);return}
+ if(e.target.closest('[data-modnew]')){modEditor(null);return}});
+document.addEventListener('input',e=>{if(e.target.id!=='k_modq')return;modQ=e.target.value;const l=$('#mdl');if(l)l.innerHTML=modList().map(modCard).join('')||'<div class="zero"><b>Nada encontrado</b></div>'});
 V.ideias=()=>{if(!isMgr())return V.meu();
  const tabs=[['novas','Por triar'],['agora','Para agora'],['rever','Mais tarde'],['tarefa','Viraram tarefa'],['arquivo','Não faz sentido']];
  const n=k=>IDE.filter(i=>ideIn(i,k)).length;
@@ -1737,6 +1801,7 @@ let timer=0;
  db.collection('ideias').onSnapshot(s=>{const old=IDE;IDE=s.docs.map(d=>({id:d.id,...d.data()}));if(me===JH){const nw=IDE.filter(i=>i.por!==me&&(i.criado||0)>lastSeenAt&&!old.some(o=>o.id===i.id));if(nw.length)notify(nw.map(i=>({titulo:'Nova ideia de '+per(i.de).n,corpo:i.titulo,tag:'ide'+i.id})))}later()},()=>{});
  db.collection('config').onSnapshot(s=>{const d=s.docs.find(x=>x.id==='equipa');const L=d&&d.data().membros;if(Array.isArray(L)&&L.join()!==EQ.join()){EQ=L;render()}},()=>{});
  db.collection('comunicados').onSnapshot(s=>{const old=COM;COM=s.docs.map(d=>({id:d.id,...d.data()}));const nw=COM.filter(c=>c.por!==me&&!c.retirado&&(c.criado||0)>lastSeenAt&&!old.some(o=>o.id===c.id));if(nw.length)notify(nw.map(c=>({titulo:'📣 Comunicado de '+per(c.por).n,corpo:c.titulo,tag:'com'+c.id})));later()},()=>{});
+ db.collection('modelos').onSnapshot(s=>{MOD=s.docs.map(d=>({id:d.id,...d.data()})).filter(m=>!m.apagado);later()},()=>{});
  db.collection('cl').onSnapshot(s=>{CL={};s.docs.forEach(d=>CL[d.id]=d.data());later()},()=>{});
  db.collection('grupos').onSnapshot(s=>{GRP=s.docs.map(d=>({id:d.id,...d.data()}));watchGroups();later()},()=>{});
  watchRx('grupo');db.collection('grupo/geral/m').onSnapshot(s=>{const old=GR;GR=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>a.at-b.at);const nw=GR.filter(m=>m.p!==me&&m.at>lastSeenAt&&!old.some(o=>o.id===m.id));if(nw.length)notify(nw.map(m=>({titulo:'Equipa · '+per(m.p).n,corpo:m.t||'🎙 Mensagem de voz',tag:'grupo',k:'grupo'})));const np=GR.filter(m=>m.p!==me&&m.at>BOOT&&!old.some(o=>o.id===m.id));if(np.length)showPeek('grupo',np[np.length-1]);later()},()=>{});
