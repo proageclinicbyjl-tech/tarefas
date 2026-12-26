@@ -157,7 +157,8 @@ h1{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;margi
 .comall{align-self:flex-start;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--ink)}
 .emb{display:flex;gap:10px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin:0 0 12px}.emb div{flex:1}.emb small{display:block;color:var(--soft);font-size:12px}
 .cmd.on[data-modo="comunicado"]{background:var(--red);border-color:var(--red)}
-.ctip.co{border-color:#e3b6a8;color:var(--red)}
+.cconc{border-color:#cfe3d2;color:#2f7a3e}.cconc:hover{background:#eaf5ec}
+ .ctip.co{border-color:#e3b6a8;color:var(--red)}
 .qmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .qm{display:flex;flex-direction:column;gap:2px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:9px 11px;cursor:pointer;color:var(--ink)}
 .qm b{font-size:13px}.qm small{color:var(--soft);font-size:11.5px;line-height:1.35}
@@ -1127,6 +1128,9 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
 document.addEventListener('click',e=>{
  const cc=e.target.closest('[data-comcard]');if(cc&&!e.target.closest('button,a')){comSel=comSel===cc.dataset.comcard?null:cc.dataset.comcard;render();return}
  const cli=e.target.closest('[data-comli]');if(cli&&me){const k=cli.dataset.comli+'__'+me;CL[k]={p:me,at:Date.now()};render();put('cl/'+k,{p:me,at:Date.now()}).catch(()=>{toast('Não foi possível marcar como lido');delete CL[k];render()});toast('Obrigada! 💛');return}
+ const ccn=e.target.closest('[data-comconc]');if(ccn){const c=COM.find(x=>x.id===ccn.dataset.comconc);if(!c)return;
+  const o={...c};delete o.id;o.retirado=true;o.concluido=true;o.concluido_por=me;o.concluido_em=Date.now();c.retirado=true;comSel=null;render();
+  put('comunicados/'+ccn.dataset.comconc,o).then(()=>toast('Comunicado concluído',async()=>{const u={...o};u.retirado=false;u.concluido=false;c.retirado=false;render();try{await put('comunicados/'+ccn.dataset.comconc,u)}catch(e){toast('Não foi possível anular')}})).catch(()=>{c.retirado=false;render();toast('Não foi possível concluir')});return}
  const crt=e.target.closest('[data-comret]');if(crt){const c=COM.find(x=>x.id===crt.dataset.comret);if(!c)return;if(!crt.dataset.sure){crt.dataset.sure=1;crt.textContent='Carrega outra vez';return}
   const o={...c};delete o.id;o.retirado=true;c.retirado=true;render();put('comunicados/'+crt.dataset.comret,o).then(()=>toast('Comunicado retirado')).catch(()=>{c.retirado=false;render();toast('Não foi possível retirar')});return}
  if(e.target.closest('[data-comver]')){comOpen=!comOpen;render();return}
@@ -1290,8 +1294,8 @@ function comBlock(){if(!me)return '';const act=COM.filter(c=>!c.retirado).sort((
  const quem=P.filter(p=>p.id!==undefined).map(p=>p.id);
  const card=c=>{const L=quem.filter(x=>x!==c.por&&CL[c.id+'__'+x]),F=quem.filter(x=>x!==c.por&&!CL[c.id+'__'+x]);
   const opt=isMgr()||c.por===me,sel=comSel===c.id;
-  return `<div class="com${lido(c)?' lida':''}${opt?' copt':''}${sel?' csel':''}"${opt?` data-comcard="${c.id}" title="${sel?'Esconder opções':'Carrega para editar ou retirar'}"`:''}><span class="comh">📣 Comunicado · ${esc(per(c.por).n)} · ${ago(c.criado)}${c.editado?' · editado':''}${opt?`<span class="cdots" aria-hidden="true">${sel?'✕':'⋯'}</span>`:''}</span><b>${esc(c.titulo||'')}</b>${c.texto&&c.texto!==c.titulo?`<p>${esc(String(c.texto).startsWith(c.titulo)?String(c.texto).slice(c.titulo.length).trim():c.texto)}</p>`:''}
-  <div class="comf">${!lido(c)?`<button class="btn pri" data-comli="${c.id}">Li ✓</button>`:''}${isMgr()?`<small>Lido por ${L.length} de ${L.length+F.length}${F.length&&F.length<=4?` · falta: ${esc(F.map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', '))}`:''}</small>${sel&&(c.por===me||me===JH)?`<button class="btn" data-comedit="${c.id}" style="margin-left:auto">Editar</button>`:''}${sel?`<button class="btn" data-comret="${c.id}"${c.por===me||me===JH?'':' style="margin-left:auto"'}>Retirar</button>`:''}`:''}${!isMgr()&&c.por===me&&sel?`<button class="btn" data-comedit="${c.id}" style="margin-left:auto">Editar</button>`:''}</div></div>`};
+  return `<div class="com${lido(c)?' lida':''}${opt?' copt':''}${sel?' csel':''}"${opt?` data-comcard="${c.id}" title="${sel?'Esconder opções':'Carrega para editar'}"`:''}><span class="comh">📣 Comunicado · ${esc(per(c.por).n)} · ${ago(c.criado)}${c.editado?' · editado':''}${opt?`<span class="cdots" aria-hidden="true">${sel?'✕':'⋯'}</span>`:''}</span><b>${esc(c.titulo||'')}</b>${c.texto&&c.texto!==c.titulo?`<p>${esc(String(c.texto).startsWith(c.titulo)?String(c.texto).slice(c.titulo.length).trim():c.texto)}</p>`:''}
+  <div class="comf">${!lido(c)?`<button class="btn pri" data-comli="${c.id}">Li ✓</button>`:''}${isMgr()?`<small>Lido por ${L.length} de ${L.length+F.length}${F.length&&F.length<=4?` · falta: ${esc(F.map(x=>per(x).n.replace(/^Dra?\. /,'')).join(', '))}`:''}</small>${sel&&(c.por===me||me===JH)?`<button class="btn" data-comedit="${c.id}" style="margin-left:auto">Editar</button>`:''}`:''}${!isMgr()&&c.por===me&&sel?`<button class="btn" data-comedit="${c.id}" style="margin-left:auto">Editar</button>`:''}${opt?`<button class="btn cconc" data-comconc="${c.id}"${sel&&(c.por===me||me===JH)?'':' style="margin-left:auto"'} title="Concluir: o comunicado desaparece para toda a equipa">✓ Concluir</button>`:''}</div></div>`};
  if(un.length&&!comShow&&!comOpen)return `<div class="coms"><button class="comnew" data-comshow><span aria-hidden="true">📣</span>${un.length>1?`Tens ${un.length} comunicados novos`:'Tens 1 comunicado novo'}<span class="ar">Ver →</span></button></div>`;
  return `<div class="coms">${show.map(card).join('')}${act.length>un.length||comOpen?`<button class="comall" data-comver>${comOpen?'Esconder comunicados lidos':`📣 Ver comunicados (${act.length})`}</button>`:''}</div>`}
 function comEdit(cid){const c=COM.find(x=>x.id===cid);if(!c||(c.por!==me&&me!==JH)){toast('Só quem publicou pode editar este comunicado.');return}
