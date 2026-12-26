@@ -806,7 +806,8 @@ function apgModal(){const dt=x=>new Date(x).toLocaleString('pt-PT',{day:'numeric
  <div class="fld cm">${L.map(t=>{const a=t.apagada||{};return `<div><small>${esc(per(a.por).n||'?')} · ${a.em?dt(a.em):''}</small><b>${esc(t.titulo||'Sem título')}</b><br>${esc(a.motivo||'Sem motivo')}<br><button class="btn" type="button" data-rep="${esc(t.id)}" style="margin-top:6px">Repor</button></div>`}).join('')||'<p class="note" style="margin:0">Nenhuma tarefa apagada.</p>'}</div></div></div>`;
  $('#aClose').onclick=close;$('#ov').onclick=async e=>{if(e.target.id==='ov')return close();const r=e.target.closest('[data-rep]');if(r){const t=APG.find(x=>x.id===r.dataset.rep);if(t){r.disabled=true;await repor(t);APG=APG.filter(x=>x!==t);draw()}}}};
  const close=()=>{$('#ovl').innerHTML='';editing=null;render()};editing={apg:1};draw()}
-function nextDate(t){const b=t.prazo&&t.prazo>TODAY()?t.prazo:TODAY();
+const nextDate=t=>{const d=_nd(t);return d&&t.rec_ate&&d>t.rec_ate?null:d};
+function _nd(t){const b=t.prazo&&t.prazo>TODAY()?t.prazo:TODAY();
  if(t.recorrencia==='diaria'){let d=addD(b,1);if(new Date(d+'T12:00').getDay()===0)d=addD(d,1);return d}
  if(t.recorrencia==='semanal'){let d=addD(t.prazo||b,7);while(d<=TODAY())d=addD(d,7);return d}
  if(t.recorrencia==='mensal'){const d=new Date((t.prazo||b)+'T12:00');d.setMonth(d.getMonth()+1);return iso(d)}
@@ -818,7 +819,7 @@ async function toggleDone(t){
  if(t.estado==='feito'){await save({...t,estado:'afazer',feito_em:null,feito_por:null},t);return}
  const prev={...t};if(!await save({...t,estado:'feito',feito_em:Date.now(),feito_por:me,sugestao:false},prev))return;
  if(has(t,me)&&!T.some(x=>has(x,me)&&forToday(x)&&x.estado!=='feito'))setTimeout(()=>{celebrar()},350);
- let nx=null;if(t.recorrencia){nx=nextOf(t);await save(nx,null)}
+ let nx=null;if(t.recorrencia&&nextDate(t)){nx=nextOf(t);await save(nx,null)}
  toast(elogio({...t,estado:'feito'})+(nx?` · volta ${fmtD(nx.prazo).toLowerCase()}`:''),async()=>{if(nx)await remove(nx);await save(prev,{...prev,estado:'feito'})})}
 const WD=['domingo','segunda','terca','quarta','quinta','sexta','sabado'];
 function parseQ(raw){let t=' '+raw.trim()+' ',prazo=when==='tudo'?null:TODAY(),pr='normal',hit=false;
@@ -905,7 +906,7 @@ function card(t,showWho,row){const cl=t.checklist||[],cd=cl.filter(c=>c.f).lengt
  if(!showWho||view!=='areas')bits.push(`<span><i class="dot" style="background:${a.c}"></i>${a.n}</span>`);
  if(cl.length)bits.push(`<span>${cd}/${cl.length} passos</span>`);
  const na=anxOf(t).length;if(na)bits.push(`<span title="Anexos">📎 ${na}</span>`);
- if(t.recorrencia)bits.push('<span title="Repete">↻</span>');
+ if(t.recorrencia)bits.push(`<span title="Repete">↻${t.rec_ate?' até '+fmtD(t.rec_ate).toLowerCase():''}</span>`);
  if(!ed)bits.push(`<span class="lock" title="Só para ver">${LOCK}</span>`);
  {const cb=crBtn(t);if(cb)bits.push(cb)}
  return `<div class="t${row?' row':''}${t.estado==='feito'?' done':''}${t.sugestao?' sug':''}${ed?'':' ro'}" data-id="${t.id}" draggable="${isMgr()}">
@@ -1038,7 +1039,7 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
  <details ${d.notas||st.checklist.length||d.recorrencia||d.processo?'open':''}><summary>Mais detalhes</summary><div class="dg">
   <div class="fld"><label for="dA">Área</label><select id="dA"${dis(full)}>${A.map(a=>`<option value="${a.id}"${(d.area||per(st.quem).a)===a.id?' selected':''}>${a.n}</option>`).join('')}</select></div>
   <div class="fld"><label><input type="checkbox" id="dU" ${d.prioridade==='alta'?'checked':''} style="width:auto;margin-right:6px"${dis(full)}>Urgente</label></div>
-  <div class="fld"><label for="dR">Repete</label><select id="dR"${dis(full)}>${Object.entries(REC).map(([k,l])=>`<option value="${k}"${(d.recorrencia||'')===k?' selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="fld"><label for="dR">Repete</label><select id="dR"${dis(full)}>${Object.entries(REC).map(([k,l])=>`<option value="${k}"${(d.recorrencia||'')===k?' selected':''}>${l}</option>`).join('')}</select></div>   <div class="fld"><label for="dRa">Repete até</label><input type="date" id="dRa" value="${d.rec_ate||''}"${dis(full)}></div>
   <div class="fld"><span class="lab">Passos</span><div class="cl" id="dCl">${st.checklist.map((c,i)=>`<label><input type="checkbox" data-ci="${i}"${c.f?' checked':''}${dis(ed)}><input type="text" data-ct="${i}" value="${esc(c.t)}"${dis(full)}>${full?`<button type="button" class="x" data-cx="${i}" aria-label="Tirar passo">✕</button>`:''}</label>`).join('')}${full?'<label><span style="color:var(--gold);font-weight:700">+</span><input type="text" id="dCn" placeholder="Acrescentar um passo e Enter"></label>':''}</div></div>
   <div class="fld"><label for="dN">Notas</label><textarea id="dN" placeholder="Pacientes só com nº de ficha e iniciais"${dis(full)}>${esc(d.notas||'')}</textarea></div>
   <div class="fld"><label for="dPc">Processo ligado</label><select id="dPc"${dis(full)}><option value="">Nenhum</option>${PROC.map(p=>`<option${d.processo===p?' selected':''}>${esc(p)}</option>`).join('')}</select></div>
@@ -1048,7 +1049,7 @@ function drawer(t){editing=t;const isNew=!T.some(x=>x.id===t.id),d=t,prev=isNew?
  ${!isNew&&(d.pedido_por||d.sugestao)?`<p class="sub" style="font-size:12px;margin:0">${d.sugestao?'Sugestão criada a partir do dashboard. Confirma ou apaga. ':''}${d.pedido_por?'Pedida por '+esc(per(d.pedido_por).n)+'.':''}</p>`:''}
  ${ed&&st.toIde?`<div class="tide"><b>💡 Tornar esta tarefa numa ideia</b><small>Sai das tarefas e vai para a Caixa de ideias${me===JH?'':' da Jhennyfer'}.</small><span class="lab" style="margin-top:6px">Partilhar com <small class="labh">opcional, podes escolher várias</small></span><div class="people" id="dSh">${convs().map(c=>{const on=st.share.includes(c.k);return `<button type="button" class="pp${on?' on':''}" data-sh="${esc(c.k)}" aria-pressed="${on}">${c.p?av(c.p,'s'):`<span class="gav">${c.g===1?'👥':'💬'}</span>`}${esc(c.n)}</button>`}).join('')}</div><div class="foot"><button class="btn" id="dIdeX" type="button">Cancelar</button><button class="btn pri" id="dIdeOk" type="button">${st.share.length?'Tornar ideia e partilhar':'Tornar ideia'}</button></div></div>`:ed?`<div class="foot"><div style="display:flex;gap:6px;flex-wrap:wrap">${!isNew&&(isMgr()||(mineNv(d)))?'<button class="btn" id="dDel" type="button" style="color:var(--red)">Apagar</button>':''}${canIde?'<button class="btn" id="dIde" type="button">💡 Tornar ideia</button>':''}${!isNew&&isMgr()?'<button class="btn" id="dCom" type="button">📣 Tornar comunicado</button>':''}</div><button class="btn pri" id="dSave" type="button">${isNew?'Criar tarefa':'Guardar'}</button></div>`:''}
  </div></div>`;wire()};
- const grab=()=>{const g=id=>document.getElementById(id);if(full){d.titulo=g('dT').value;d.area=g('dA').value;d.prioridade=g('dU').checked?'alta':'normal';d.recorrencia=g('dR').value||null;d.notas=g('dN').value;d.processo=g('dPc').value||null}
+ const grab=()=>{const g=id=>document.getElementById(id);if(full){d.titulo=g('dT').value;d.area=g('dA').value;d.prioridade=g('dU').checked?'alta':'normal';d.recorrencia=g('dR').value||null;d.rec_ate=d.recorrencia&&g('dRa')?(g('dRa').value||null):null;d.notas=g('dN').value;d.processo=g('dPc').value||null}
   if(g('dE'))d.espera_por=g('dE').value.trim()||null;st.checklist=st.checklist.map((c,i)=>({t:(document.querySelector(`[data-ct="${i}"]`)||{}).value??c.t,f:c.f}))};
  const close=()=>{stopMic();editing=null;$('#ovl').innerHTML=''};
  function wire(){
